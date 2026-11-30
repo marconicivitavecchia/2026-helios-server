@@ -2128,49 +2128,50 @@ class EmailOptOutTests(TestCase):
             # The send_message method should not have been called because voter is opted out
             mock_send_message.assert_not_called()
 
-    def test_email_contains_unsubscribe_link(self):
-        """Test that emails sent to voters contain unsubscribe links"""
-        from helios.view_utils import render_template_raw
-        
+    def test_emails_have_no_unsubscribe_link(self):
+        """Emails sent to voters must not contain an unsubscribe link"""
+        from unittest.mock import patch
+
         email = "voter@example.com"
-        
-        # Create an election and voter
+
         election, _ = models.Election.get_or_create(
-            short_name='test-unsubscribe',
-            name='Test Unsubscribe Election',
-            description='Test Election for Unsubscribe Links',
+            short_name='test-no-unsubscribe',
+            name='Test No Unsubscribe Election',
+            description='Test Election for emails without unsubscribe links',
             admin=self.user
         )
-        
+
         voter = models.Voter.objects.create(
             uuid=str(uuid.uuid4()),
             election=election,
             voter_email=email,
             voter_name="Test Voter"
         )
-        
-        # Generate the unsubscribe URL as the task would
-        unsubscribe_code = utils.generate_email_confirmation_code(email, 'optout')
-        
-        # Prepare template context similar to what single_voter_email does
-        template_vars = {
-            'election': election,
-            'voter': voter,
+
+        extra_vars = {
             'election_url': 'http://example.com/election/123',
             'election_vote_url': 'http://example.com/election/123/vote',
             'custom_message': 'Please vote!',
-            'unsubscribe_url': f'http://example.com/optout/confirm/{email}/{unsubscribe_code}/',
-            'unsubscribe_code': unsubscribe_code
         }
-        
-        # Render the email body template
-        body = render_template_raw(None, 'email/vote_body.txt', template_vars)
-        
-        # Verify the unsubscribe link is in the body
-        self.assertIn('To stop receiving all emails from Helios', body)
-        self.assertIn('/optout/confirm/', body)
-        self.assertIn(email, body)
-        self.assertIn(unsubscribe_code, body)
+
+        body_templates = [
+            'email/info_body.txt',
+            'email/password_resend_body.txt',
+            'email/result_body.txt',
+            'email/simple_body.txt',
+            'email/vote_body.txt',
+        ]
+
+        for body_template in body_templates:
+            with patch.object(models.Voter, 'send_message') as mock_send_message:
+                tasks.single_voter_email.call(voter.uuid, "email/simple_subject.txt", body_template, extra_vars)
+
+                mock_send_message.assert_called_once()
+                body = mock_send_message.call_args[0][1]
+
+                self.assertIn('Helios', body, body_template)
+                self.assertNotIn('To stop receiving all emails', body, body_template)
+                self.assertNotIn('/optout/', body, body_template)
 
     def test_plaintext_email_is_not_html_escaped(self):
         """Names, voter IDs and subjects with &, ' or < must reach voters as typed."""

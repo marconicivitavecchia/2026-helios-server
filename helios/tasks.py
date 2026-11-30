@@ -12,7 +12,6 @@ from django_tasks import task
 from urllib.parse import urlparse
 
 from . import signals
-from . import utils
 from .models import CastVote, Election, Voter, VoterFile, EmailOptOut
 from .view_utils import render_text_template
 
@@ -79,17 +78,6 @@ def single_voter_email(voter_uuid, subject_template, body_template, extra_vars={
     the_vars.update({'election': voter.election})
     the_vars.update({'voter': voter})
     
-    # Add unsubscribe link to email context
-    if voter_email:
-        unsubscribe_code = utils.generate_email_confirmation_code(voter_email, 'optout')
-        unsubscribe_path = reverse('optout_confirm', kwargs={'email': voter_email, 'code': unsubscribe_code})
-        unsubscribe_url = f"{settings.URL_HOST}{unsubscribe_path}"
-        
-        the_vars.update({
-            'unsubscribe_url': unsubscribe_url,
-            'unsubscribe_code': unsubscribe_code
-        })
-
     subject = render_text_template(subject_template, the_vars)
     body = render_text_template(body_template, the_vars)
 

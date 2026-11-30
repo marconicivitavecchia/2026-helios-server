@@ -15,8 +15,3 @@ Log in with your {{voter.voter_type}} account.
 
 --
 Helios
-
-{% if unsubscribe_url %}
-To stop receiving all emails from Helios, click here:
-{{ unsubscribe_url }}
-{% endif %}
