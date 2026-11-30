@@ -105,11 +105,10 @@
     {% else %}
 {% if settings.SHOW_LOGIN_OPTIONS %}
     accesso non effettuato. <a class="tiny button" href="{{settings.SECURE_URL_HOST}}{% url "auth@index" %}?return_url={{CURRENT_URL}}">accedi</a>
-{% else %}
-realizzato con <a href="http://heliosvoting.org">Helios Voting</a>.
 {% endif %}
     {% endif %}
     {% endif %}
+      <span style="float:right; font-size:0.8em; color:#777; margin-right:10px;">Realizzato con <a href="https://github.com/benadida/helios-server" target="_blank" rel="noopener">Helios Voting</a>, software libero per il voto verificabile</span>
       <br clear="right" />
     </div>
   

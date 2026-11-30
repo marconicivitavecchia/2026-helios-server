@@ -14,8 +14,8 @@ Aggiornare questo file a ogni passo e committarlo insieme alle modifiche.
 
 ## 0. Ambiente locale sul Mac
 
-- [ ] `.env` locale (creato, escluso da git) e avvio con `uv run --env-file .env ...`
-- [ ] Provato il login con `devlogin` e un'elezione demo in locale
+- [X] `.env` locale (creato, escluso da git) e avvio con `uv run --env-file .env ...`
+- [X] Provato il login con `devlogin` e un'elezione demo in locale
 - [ ] (facoltativo) Email di prova via SMTP Google con una password per le app separata
 
 ## 1. Rimuovere "To stop receiving all emails from Helios"
@@ -25,7 +25,7 @@ Aggiornare questo file a ogni passo e committarlo insieme alle modifiche.
 - [x] Adeguare il test in `helios/tests.py` che cerca quel testo
 - [x] Pagine `/optout/` e `/optin/` lasciate com'erano (non piu linkate dalle email), per ridurre i conflitti con upstream
 - [x] Test: 337 test OK (1 saltato) in un ambiente pulito
-- [ ] Commit, push, deploy sul server
+- [X] Commit, push, deploy sul server
 
 ## 2. Nuova logica di voto: una lista + fino a 1 o 2 preferenze della stessa lista
 
@@ -49,7 +49,7 @@ cioe 224 risposte in totale: da qui la prova di prestazioni. Nessuna urgenza (pr
 - [x] Risultati: voti di lista e preferenze per candidato (nessuna assegnazione dei seggi, solo conteggi)
 - [x] Test automatici: `helios/test_list_preferences.py` (45 test); suite completa 382 test OK (1 saltato)
 - [x] Prova nel browser (Chromium): lista+2 preferenze, sola lista, cambio lista, scheda bianca, ritorno dalla revisione; verifica e spoglio sul server corretti
-- [ ] Commit, push, deploy e prova sul server vero (anche da telefono)
+- [X] Commit, push, deploy e prova sul server vero (anche da telefono)
 - [x] Testi del seggio e dell'interfaccia lista in italiano
 
 ## 3. Traduzione in italiano
@@ -64,7 +64,7 @@ Registro scelto: "tu", diretto e semplice. Glossario: trustee = scrutatore, ball
 - [x] `LANGUAGE_CODE = 'it'` e formato delle date
 - [x] Test adeguati ai testi italiani (382 test, tutti verdi)
 - [x] Controllo nel browser: cabina di voto e pagine amministrative, nessun errore JavaScript
-- [ ] Commit, push, deploy; dopo il deploy fare un ricaricamento forzato del browser (la cabina usa file in cache)
+- [X] Commit, push, deploy; dopo il deploy fare un ricaricamento forzato del browser (la cabina usa file in cache)
 - [ ] Rilettura dei testi con occhi umani su una elezione di prova (refusi, tono)
 - Lasciate in inglese di proposito: etichette del tipo di elezione nel modello (evita migrazioni), messaggi interni per sviluppatori (eccezioni, log)
 
