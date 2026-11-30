@@ -1,36 +1,36 @@
 {% extends TEMPLATE_BASE %}
 
 {% block content %}
-  <h2 class="title">{{election.name}} &mdash; Bulk Upload Voters <span style="font-size:0.7em;">[<a href="{% url "election@view" election.uuid %}">back to election</a>]</span></h2>
+  <h2 class="title">{{election.name}} &mdash; Carica un elenco di votanti <span style="font-size:0.7em;">[<a href="{% url "election@view" election.uuid %}">torna all'elezione</a>]</span></h2>
 
 <form method="post" action="" id="upload_form" enctype="multipart/form-data">
 <p>
-    If you would like to specify your list of voters by name and email address,<br />
-    you can bulk upload a list of such voters here.<br /><br />
+    Per indicare i votanti con nome e indirizzo email<br />
+    puoi caricare qui un elenco completo.<br /><br />
 
-    Please prepare a text file of comma-separated values with the fields:
+    Prepara un file di testo con valori separati da virgola e questi campi (senza riga di intestazione):
 </p>
 <pre>
-   password,&lt;unique_id&gt;,&lt;email&gt,&lt;full name&gt;
+   password,&lt;id_univoco&gt;,&lt;email&gt;,&lt;nome e cognome&gt;
 </pre>
 <p>
-or
+oppure, per chi accede con l'account Google della scuola:
 </p>
 <pre>
-   github,&lt;username&gt;
+   google,&lt;email&gt;,&lt;email&gt;,&lt;nome e cognome&gt;
 </pre>
 
 <p>
-For example:
+Ad esempio:
   </p>
   <pre>
-      password,bobsmith,bob@acme.org,Bob Smith
-      github,benadida
+      password,mrossi,mario.rossi@example.org,Mario Rossi
+      google,anna.bianchi@marconicloud.it,anna.bianchi@marconicloud.it,Anna Bianchi
       ...
   </pre> 
 
   <p>
-    The easiest way to prepare such a file is to use a spreadsheet program and to export as "CSV".
+    Il modo più semplice per preparare il file è usare un foglio di calcolo ed esportarlo in formato «CSV». Nella stessa elezione conviene usare un solo tipo di accesso (tutti password oppure tutti Google).
   </p>
   {% if error %}
   <div style="color: red;">{{error}}</div>
@@ -38,15 +38,15 @@ For example:
     <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
     
     <input type="file" name="voters_file" />
-    <input class="button" type="submit" value="go" />
+    <input class="button" type="submit" value="carica" />
 </form>
 
 <div id="processing">
 </div>
 
 <div id="done" style="display:none;">
-  OK, done uploading.<br />
-  You can now <a href="./manage">view the list of voters</a>.
+  Caricamento completato.<br />
+  Ora puoi <a href="./manage">vedere l'elenco dei votanti</a>.
 </div>
 
 {% endblock %}

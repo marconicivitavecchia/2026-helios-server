@@ -1,14 +1,14 @@
 {% extends TEMPLATE_BASE %}
 
 {% block content %}
-<h1>Authentication</h1>
+<h1>Accesso</h1>
 
 {% if user %}
 <p style="font-size: 1.4em;">
-    You are currently logged in as<br /><b>{{user.user_id}}</b> via <b>{{user.user_type}}</b>.
+    Hai effettuato l'accesso come<br /><b>{{user.user_id}}</b> tramite <b>{{user.user_type}}</b>.
 </p>
 <p>
-    <a href="{% url "auth@logout" %}">logout</a>
+    <a href="{% url "auth@logout" %}">esci</a>
 </p>
 
 {% else %}

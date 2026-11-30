@@ -50,17 +50,23 @@ cioe 224 risposte in totale: da qui la prova di prestazioni. Nessuna urgenza (pr
 - [x] Test automatici: `helios/test_list_preferences.py` (45 test); suite completa 382 test OK (1 saltato)
 - [x] Prova nel browser (Chromium): lista+2 preferenze, sola lista, cambio lista, scheda bianca, ritorno dalla revisione; verifica e spoglio sul server corretti
 - [ ] Commit, push, deploy e prova sul server vero (anche da telefono)
-- [ ] Testi del seggio e dell'interfaccia lista in italiano: fatti; il resto del seggio resta in inglese fino alla traduzione (punto 3)
+- [x] Testi del seggio e dell'interfaccia lista in italiano
 
 ## 3. Traduzione in italiano
 
-- [ ] Percorso del votante: email, login, seggio, conferma voto, pagina elezione, risultati
-- [ ] Verificatore e pagina di verifica scheda
-- [ ] Area amministratore: elezioni, votanti, scrutatori (trustee), spoglio
-- [ ] Pagine statiche: about, faq, privacy, docs
-- [ ] Messaggi in Python (views, forms, errori)
-- [ ] `LANGUAGE_CODE = 'it'` e formato delle date
-- [ ] Adeguare i test che controllano testi in inglese
+Registro scelto: "tu", diretto e semplice. Glossario: trustee = scrutatore, ballot = scheda, ballot tracker = codice di tracciamento della scheda, Ballot Tracking Center = Registro delle schede, fingerprint = impronta.
+
+- [x] Percorso del votante: email, login, seggio, conferma voto, pagina elezione, risultati
+- [x] Verificatore e pagina di verifica scheda
+- [x] Area amministratore: elezioni, domande, votanti, scrutatori, spoglio, statistiche
+- [x] Pagine statiche: about, faq, privacy, docs, 404, 500 (la privacy e la FAQ sono quelle del progetto Helios originale: valutare un'informativa della scuola)
+- [x] Messaggi in Python (views, forms, models, errori, email di sistema)
+- [x] `LANGUAGE_CODE = 'it'` e formato delle date
+- [x] Test adeguati ai testi italiani (382 test, tutti verdi)
+- [x] Controllo nel browser: cabina di voto e pagine amministrative, nessun errore JavaScript
+- [ ] Commit, push, deploy; dopo il deploy fare un ricaricamento forzato del browser (la cabina usa file in cache)
+- [ ] Rilettura dei testi con occhi umani su una elezione di prova (refusi, tono)
+- Lasciate in inglese di proposito: etichette del tipo di elezione nel modello (evita migrazioni), messaggi interni per sviluppatori (eccezioni, log)
 
 ## 4. Prima delle votazioni
 

@@ -87,8 +87,8 @@ def get_user_info_after_auth(request):
     raise Exception("Google did not provide email verification status")
   if not email_verified:
     raise AuthenticationError(
-      "The email address on your Google account isn't verified. "
-      "Verify it in your Google account settings, then try signing in again.",
+      "L'indirizzo email del tuo account Google non è verificato. "
+      "Verificalo nelle impostazioni dell'account Google, poi riprova ad accedere.",
       help_url="https://myaccount.google.com/email",
     )
 

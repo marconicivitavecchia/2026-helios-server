@@ -1,34 +1,34 @@
-Dear {{voter.name}},
+Ciao {{voter.name}},
 
 {{custom_message|safe}}
 
-Election URL (click to begin voting):
+Indirizzo per votare (clicca per iniziare):
 {{election_vote_url}}
 
 {% if voter.voter_type == "password" %}
-Your voter ID: {{voter.voter_login_id}}
-Your password: {{voter.voter_password}}
+Il tuo ID di votante: {{voter.voter_login_id}}
+La tua password: {{voter.voter_password}}
 {% else %}
-Log in with your {{voter.voter_type}} account.
+Accedi con il tuo account {{voter.voter_type}}.
 {% endif %}{% if voter.vote_hash %}
-We have recorded your vote with ballot tracker:
+Abbiamo registrato il tuo voto con questo codice di tracciamento della scheda:
 
   {{voter.vote_hash}}
 
-You may re-vote if you wish: only your last vote counts.
+Se vuoi puoi votare di nuovo: conta solo l'ultimo voto.
 {% endif %}{% if election.use_voter_aliases %}
-In order to protect your privacy, this election is configured
-to never display your voter login ID, name, or email address to the public.
-Instead, the ballot tracking center will only display your alias.
+Per proteggere la tua riservatezza, questa elezione è configurata
+in modo da non mostrare mai pubblicamente il tuo ID di votante, il tuo nome o il tuo indirizzo email.
+Il registro pubblico delle schede mostrerà soltanto il tuo pseudonimo.
 
-Your voter alias is {{voter.alias}}.
+Il tuo pseudonimo è {{voter.alias}}.
 
-IMPORTANTLY, when you are prompted to log in to vote,
-please use your *voter ID*, not your alias.
+ATTENZIONE: quando ti viene chiesto di accedere per votare,
+usa il tuo *ID di votante*, non lo pseudonimo.
 {% endif %}
 
-You may wish to verify the election fingerprint at the bottom of
-the screen when you vote:  {{voter.election.hash}}
+Se vuoi, quando voti puoi controllare l'impronta dell'elezione
+in fondo alla schermata:  {{voter.election.hash}}
 
 --
 Helios

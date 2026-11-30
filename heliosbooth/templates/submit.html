@@ -1,24 +1,24 @@
 
-<h3>Submit Your Encrypted Ballot</h3>
+<h3>Invia la tua scheda cifrata</h3>
 
 <p>
-All information, other than your encrypted ballot,<br />
-has been removed from memory.
+Tutte le informazioni, tranne la scheda cifrata,<br />
+sono state cancellate dalla memoria.
 </p>
 
 <p>
-As a reminder, your ballot tracking number is:<br />
+Ti ricordiamo che il codice di tracciamento della tua scheda è:<br />
 <b><tt style="font-size: 16pt;">{$T.encrypted_vote_hash}</tt></b>
 </p>
 
 <p>
-According to the election definition file, this ballot will be submitted to:
+Secondo la definizione dell'elezione, questa scheda verrà inviata a:
 </p>
 
 <p><b><tt style="font-size:1.3em;">{$T.cast_url}</tt></b></p>
 
 <p>
-    where you will log in to validate your eligibility to vote.
+    dove accederai per verificare che tu abbia diritto di voto.
 </p>
 
 <form method="POST" onsubmit="BOOTH.do_done();" action="{$T.cast_url}" id="send_ballot_form" class="prettyform">
@@ -29,7 +29,7 @@ According to the election definition file, this ballot will be submitted to:
 </textarea>
 <div id="submit_button">
   <label for="submit">&nbsp;</label>
-  <input type="submit" value="Submit Ballot" class="pretty" />
+  <input type="submit" value="Invia la scheda" class="pretty" />
 </div>
 </form>
 

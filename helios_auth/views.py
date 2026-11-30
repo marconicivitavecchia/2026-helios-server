@@ -155,7 +155,7 @@ def _do_auth(request):
   if auth_url:
     return HttpResponseRedirect(auth_url)
   else:
-    return HttpResponse("an error occurred trying to contact " + system_name +", try again later")
+    return HttpResponse("Si è verificato un errore nel contattare " + system_name + ": riprova più tardi")
   
 def start(request, system_name):
   if not (system_name in ENABLED_AUTH_SYSTEMS):

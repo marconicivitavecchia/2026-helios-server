@@ -1,29 +1,29 @@
 {% extends TEMPLATE_BASE %}
 {% load timezone_tags %}
 
-{% block title %}Voters &amp; Ballot Tracking Center for {{election.name}}{% endblock %}
+{% block title %}Votanti e registro delle schede di {{election.name}}{% endblock %}
 {% block content %}
-  <h3 class="title">{{election.name}} &mdash; Voters and Ballot Tracking Center <span style="font-size:0.7em;">[<a href="{% url "election@view" election.uuid %}">back to election</a>]</span></h3>
+  <h3 class="title">{{election.name}} &mdash; Votanti e registro delle schede <span style="font-size:0.7em;">[<a href="{% url "election@view" election.uuid %}">torna all'elezione</a>]</span></h3>
 
 <p>
-<b>Who can vote?</b>
+<b>Chi può votare?</b>
 {% if election.openreg %}
 {{election.pretty_eligibility|safe}}
 {% else %}
-<em>Only the voters listed here</em>.
+<em>Solo i votanti elencati qui</em>.
 {% endif %}
 </p>
 
 {% if admin_p and not election.frozen_at %}
 {% if election.private_p %}
-<em>Your election is marked private, which means you cannot open registration up more widely</em>.<br />
+<em>L'elezione è contrassegnata come privata, quindi non puoi aprire l'iscrizione a più persone</em>.<br />
 {% else %}
 <form method="post" action="{% url "election@voters@eligibility" election.uuid %}">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
-<input type="radio" name="eligibility" value="openreg" {% if election.openreg and not election.eligibility %}CHECKED{% endif %} /> anyone can vote<br />
-<input type="radio" name="eligibility" value="closedreg" {% if not election.openreg %}CHECKED{% endif %} /> only voters listed explicitly below can vote<br />
+<input type="radio" name="eligibility" value="openreg" {% if election.openreg and not election.eligibility %}CHECKED{% endif %} /> chiunque può votare<br />
+<input type="radio" name="eligibility" value="closedreg" {% if not election.openreg %}CHECKED{% endif %} /> possono votare solo i votanti elencati qui sotto<br />
 {% if categories %}
-<input type="radio" name="eligibility" value="limitedreg" {% if election.eligibility %}CHECKED{% endif %} /> only voters who are members of 
+<input type="radio" name="eligibility" value="limitedreg" {% if election.eligibility %}CHECKED{% endif %} /> possono votare solo i membri di 
 <select name="category_id">
 {% for category in categories %}
 <option value="{{category.id}}" {% if eligibility_category_id == category.id %}SELECTED{% endif %}> {{category.name}}</option>
@@ -31,7 +31,7 @@
 </select>
 <br />
 {% endif %}
-<input class="button" type="submit" value="update" />
+<input class="button" type="submit" value="aggiorna" />
 </form>
 {% endif %}
 {% endif %}
@@ -39,9 +39,9 @@
 {% if email_voters and election.frozen_at and admin_p %}
 <p>
 {% if can_send_emails %}
-<a class="button" href="{% url "election@voters@email" election.uuid %}">email voters</a>
+<a class="button" href="{% url "election@voters@email" election.uuid %}">invia email ai votanti</a>
 {% else %}
-<button class="button" disabled style="opacity: 0.5; cursor: not-allowed;" title="{{email_disabled_reason}}">email voters (disabled: {{email_disabled_reason}})</button>
+<button class="button" disabled style="opacity: 0.5; cursor: not-allowed;" title="{{email_disabled_reason}}">invia email ai votanti (non disponibile: {{email_disabled_reason}})</button>
 {% endif %}
 </p>
 {% endif %}
@@ -49,15 +49,15 @@
 {% if election.num_voters > 20 %}
 <p>
 {% if q %}
-<p><em>searching for <u>{{q}}</u>.</em> [<a href="?">clear search</a>]</p>
+<p><em>ricerca di <u>{{q}}</u>.</em> [<a href="?">annulla la ricerca</a>]</p>
 {% else %}
-<form method="get" action="{% url "election@voters@list-pretty" election.uuid %}"><b>search</b>: <input type="text" name="q" /> <input type="submit" value="search" /></form>
+<form method="get" action="{% url "election@voters@list-pretty" election.uuid %}"><b>cerca</b>: <input type="text" name="q" /> <input type="submit" value="cerca" /></form>
 {% endif %}
 </p>
 {% endif %}
 
 <p>
-<a class="button" href="{% url "election@voters@download-csv" election.uuid %}{% if q %}?q={{q|urlencode}}{% endif %}">Download Voters as CSV</a>
+<a class="button" href="{% url "election@voters@download-csv" election.uuid %}{% if q %}?q={{q|urlencode}}{% endif %}">Scarica i votanti in CSV</a>
 </p>
 
 {% if admin_p %}
@@ -65,14 +65,14 @@
 {% if upload_p and not election.openreg %}
 <p>
 {% if can_modify_voters %}
-<a class="button" href="{% url "election@voters@upload" election_uuid=election.uuid %}">bulk upload voters</a>
+<a class="button" href="{% url "election@voters@upload" election_uuid=election.uuid %}">carica un elenco di votanti</a>
 {% else %}
-<button class="button" disabled style="opacity: 0.5; cursor: not-allowed;" title="{{modify_voters_disabled_reason}}">bulk upload voters (disabled: {{modify_voters_disabled_reason}})</button>
+<button class="button" disabled style="opacity: 0.5; cursor: not-allowed;" title="{{modify_voters_disabled_reason}}">carica un elenco di votanti (non disponibile: {{modify_voters_disabled_reason}})</button>
 {% endif %}
 </p>
 
 {% if voter_files %}
-Prior Bulk Uploads:
+Caricamenti precedenti:
 <ul>
 {% for vf in voter_files %}
 <li>
@@ -81,15 +81,15 @@ Prior Bulk Uploads:
 {% else %}
 {{vf.voter_file_content|length}}
 {% endif %}
- bytes, at {{vf.uploaded_at|utc_time}}:
+ byte, il {{vf.uploaded_at|utc_time}}:
 {% if vf.processing_finished_at %}
-<em>done processing: {{vf.num_voters}} voters loaded</em>
+<em>elaborazione completata: {{vf.num_voters}} votanti caricati</em>
 {% else %}
 
 {% if vf.processing_started_at %}
-<em>currently processing</em>
+<em>elaborazione in corso</em>
 {% else %}
-<em>not yet processed</em>
+<em>non ancora elaborato</em>
 {% endif %}
 
 {% endif %}
@@ -101,9 +101,9 @@ Prior Bulk Uploads:
 
 {% if admin_p and not election.frozen_at and election.num_voters > 0 %}
 <p>
-<form style="display: inline;" method="post" action="{% url "election@voters@clear" election.uuid %}" onsubmit="return confirm('Are you sure you want to remove ALL {{election.num_voters}} voter(s)? This action cannot be undone.');">
+<form style="display: inline;" method="post" action="{% url "election@voters@clear" election.uuid %}" onsubmit="return confirm('Vuoi davvero rimuovere TUTTI i {{election.num_voters}} votanti? L'operazione non può essere annullata.');">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
-<input class="button alert" type="submit" value="clear all voters" />
+<input class="button alert" type="submit" value="rimuovi tutti i votanti" />
 </form>
 </p>
 {% endif %}
@@ -115,39 +115,39 @@ Prior Bulk Uploads:
 <p>
 <b>
 {% if election.num_cast_votes %}
-{{election.num_cast_votes}} cast vote{% if election.num_cast_votes == 1 %}{% else %}s{% endif %}
+{{election.num_cast_votes}} {% if election.num_cast_votes == 1 %}voto espresso{% else %}voti espressi{% endif %}
 {% else %}
-no votes yet
+nessun voto per ora
 {% endif %}
 </b>
 </p>
 
 {% if voters_page.has_previous %}
-<a href="{% url "election@voters@list-pretty" election.uuid %}?page={{voters_page.previous_page_number}}&limit={{limit}}&q={{q|urlencode}}">previous {{limit}}</a> &nbsp;&nbsp;
+<a href="{% url "election@voters@list-pretty" election.uuid %}?page={{voters_page.previous_page_number}}&limit={{limit}}&q={{q|urlencode}}">{{limit}} precedenti</a> &nbsp;&nbsp;
 {% endif %}
 
 
-Voters {{voters_page.start_index}} - {{voters_page.end_index}} (of {{total_voters}})&nbsp;&nbsp;
+Votanti {{voters_page.start_index}} - {{voters_page.end_index}} (su {{total_voters}})&nbsp;&nbsp;
 
 {% if voters_page.has_next %}
-<a href="{% url "election@voters@list-pretty" election.uuid %}?page={{voters_page.next_page_number}}&limit={{limit}}&q={{q|urlencode}}">next {{limit}}</a> &nbsp;&nbsp;
+<a href="{% url "election@voters@list-pretty" election.uuid %}?page={{voters_page.next_page_number}}&limit={{limit}}&q={{q|urlencode}}">{{limit}} successivi</a> &nbsp;&nbsp;
 {% endif %}
 
 <table class="pretty">
 <tr>
 {% if admin_p or not election.use_voter_aliases %}
 {% if admin_p %}
-<th style="width: 80px;">Actions</th>
+<th style="width: 80px;">Azioni</th>
 <th>Login</th>
-<th>Email Address</th>
+<th>Indirizzo email</th>
 {% endif %}
-<th>Name</th>
+<th>Nome</th>
 {% endif %}
 
 {% if election.use_voter_aliases %}
-<th>Alias</th>
+<th>Pseudonimo</th>
 {% endif %}
-<th>Smart Ballot Tracker</th>
+<th>Codice di tracciamento</th>
 </tr>
 {% for voter in voters %}
 <tr>
@@ -161,7 +161,7 @@ Voters {{voters_page.start_index}} - {{voters_page.end_index}} (of {{total_voter
 [<span style="opacity: 0.5; cursor: not-allowed;" title="{{email_disabled_reason}}">email</span>]
 {% endif %}
 {% endif %}
-{% if can_modify_voters %}[<form class="inline-action" method="post" action="{% url "election@voter@delete" election.uuid voter.uuid %}" onsubmit="return confirm('are you sure you want to remove {{voter.name}} ?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><button type="submit" class="link-button">x</button></form>]{% endif %}
+{% if can_modify_voters %}[<form class="inline-action" method="post" action="{% url "election@voter@delete" election.uuid voter.uuid %}" onsubmit="return confirm('Vuoi davvero rimuovere {{voter.name}}?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><button type="submit" class="link-button">x</button></form>]{% endif %}
 </td>
 <td>{{voter.voter_login_id}}</td>
 <td>{{voter.voter_email}}</td>
@@ -178,7 +178,7 @@ Voters {{voters_page.start_index}} - {{voters_page.end_index}} (of {{total_voter
 
 {% else %}
 <br /><br />
-<em>no voters.</em>
+<em>nessun votante.</em>
 {% endif %}
 
 {% endblock %}

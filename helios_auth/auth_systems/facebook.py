@@ -114,7 +114,7 @@ def eligibility_category_id(constraint):
   return constraint['group']['id']
 
 def pretty_eligibility(constraint):
-  return "Facebook users who are members of the \"%s\" group" % constraint['group']['name']
+  return "Utenti Facebook membri del gruppo \"%s\"" % constraint['group']['name']
 
 #
 # Election Creation

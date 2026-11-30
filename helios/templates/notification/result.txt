@@ -1,1 +1,1 @@
-Tally computed for {{voter.election.name}}: {{election_url}}
+Spoglio completato per {{voter.election.name}}: {{election_url}}

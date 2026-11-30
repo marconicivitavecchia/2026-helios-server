@@ -1,16 +1,16 @@
-Dear {{voter.name}},
+Ciao {{voter.name}},
 
-You have successfully cast a vote in {{election.name}}.
+il tuo voto per l'elezione "{{election.name}}" è stato registrato.
 
-Your ballot tracker is:
+Il codice di tracciamento della tua scheda è:
 {{cast_vote.vote_hash}}
 
-And your full encrypted ballot is archived at:
+La tua scheda cifrata completa è archiviata qui:
 {{cast_vote_url}}
 
 {% if election.use_voter_aliases %}
-This election uses voter aliases to protect your privacy.
-Your voter alias is: {{voter.alias}}.
+Questa elezione usa pseudonimi per proteggere la tua riservatezza.
+Il tuo pseudonimo è: {{voter.alias}}.
 {% endif %}
 
 --

@@ -11,24 +11,24 @@
 <div class="row">&nbsp;</div>
 <div class="large-9 columns">
   {% if settings.MASTER_HELIOS %}
-<p>Helios offers <b>verifiable online elections</b>.</p>
+<p>Helios offre <b>elezioni online verificabili</b>.</p>
 
-<p>We believe democracy is important, whether it’s your book club, parent-teacher association, student government, workers’ union, or state. So we’ve made truly verifiable elections as easy as everything else on the Web.</p>
+<p>Crediamo che la democrazia sia importante, che si tratti di un club del libro, di un'associazione di genitori e insegnanti, di una rappresentanza studentesca, di un sindacato o di uno Stato. Per questo abbiamo reso le elezioni davvero verificabili facili come tutto il resto sul Web.</p>
 
 <p>
-Helios elections are:
+Le elezioni Helios sono:
 <ul class="disc">
-<li><b>private</b>: no one knows how you voted.</li>
-<li><b>verifiable</b>: each voter gets a tracking number.</li>
-<li><b>proven</b>: Helios is open-source, vetted by top-tier experts, and in use by major organizations.</li>
+<li><b>segrete</b>: nessuno sa come hai votato.</li>
+<li><b>verificabili</b>: ogni votante riceve un codice di tracciamento.</li>
+<li><b>affidabili</b>: Helios è open source, esaminato da esperti di primo livello e usato da grandi organizzazioni.</li>
 </ul>
 
 <p>
-More than <b>2,000,000 votes</b> have been cast using Helios.
+Con Helios sono già stati espressi più di <b>2.000.000 di voti</b>.
 </p>
 
 {% if create_p %}
-<a class="button" href="{% url "elections@new" %}">create an election</a>
+<a class="button" href="{% url "elections@new" %}">crea un'elezione</a>
 {% endif %}
 
   {% else %}
@@ -40,13 +40,13 @@ More than <b>2,000,000 votes</b> have been cast using Helios.
   <p>
     {% for election in elections %}
     <div class="panel">
-      <a style="font-size: 1.4em;" href="{% url "shortcut@election" election.short_name %}">{{election.name}}</a>{% if settings.SHOW_USER_INFO %}<br /> by {{election.admin.display_html_small|safe}}{% endif %}
+      <a style="font-size: 1.4em;" href="{% url "shortcut@election" election.short_name %}">{{election.name}}</a>{% if settings.SHOW_USER_INFO %}<br /> di {{election.admin.display_html_small|safe}}{% endif %}
     </div>
     <br />
     {% endfor %}
   </p>
   {% else %}
-  <h4>no featured elections at the moment</h4>
+  <h4>Al momento non ci sono elezioni in evidenza</h4>
   {% endif %}
 {% endif %}
   
@@ -58,8 +58,8 @@ More than <b>2,000,000 votes</b> have been cast using Helios.
 {% if user %}
 <!--<div class="row right">{{user.display_html_big|safe}}</div>-->
 {% if create_p %}
-<a class="small button" href="{% url "elections@new" %}">create election</a>
-<h5 class="subheader">Administration</h5>
+<a class="small button" href="{% url "elections@new" %}">crea elezione</a>
+<h5 class="subheader">Amministrazione</h5>
 {% if elections_administered %}
 <ul>
 {% for election in elections_administered %}
@@ -67,15 +67,15 @@ More than <b>2,000,000 votes</b> have been cast using Helios.
 {% endfor %}
 </ul>
 {% else %}
-<em>none yet</em>
+<em>nessuna per ora</em>
 {% endif %}
 <div class="row right">
-<a class="tiny button" href="{% url "elections@administered" %}">see all</a>
+<a class="tiny button" href="{% url "elections@administered" %}">vedi tutte</a>
 </div>
 <div class="row"></div>
 {% endif %}
 
-<h5 class="subheader">Recent Votes</h5>
+<h5 class="subheader">Voti recenti</h5>
 {% if elections_voted %}
 <ul>
 {% for election in elections_voted %}
@@ -83,17 +83,17 @@ More than <b>2,000,000 votes</b> have been cast using Helios.
 {% endfor %}
 </ul>
 {% else %}
-<em>none yet</em>
+<em>nessuna per ora</em>
 {% endif %}
-<div class="row right"><a class="tiny button" href="{% url "elections@voted" %}">see all</a></div>
+<div class="row right"><a class="tiny button" href="{% url "elections@voted" %}">vedi tutte</a></div>
 <div class="row"></div>
 {% else %}
 {% if settings.SHOW_LOGIN_OPTIONS %}
-<h5>Log In to Start Voting</h5>
+<h5>Accedi per votare</h5>
 {{login_box|safe}}
 {% else %}
 <p>
-Select an election to start voting. You will be asked for your voting credentials after you complete a ballot.
+Scegli un'elezione per iniziare a votare. Le credenziali di voto ti verranno chieste dopo aver compilato la scheda.
 </p>
 {% endif %}
 {% endif %}

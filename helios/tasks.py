@@ -102,9 +102,9 @@ def election_compute_tally(election_id):
     election.compute_tally()
 
     election_notify_admin.enqueue(election_id=election_id,
-                                subject="encrypted tally computed",
+                                subject="Spoglio cifrato calcolato",
                                 body="""
-The encrypted tally for election %s has been computed.
+Il conteggio cifrato dell'elezione %s è stato calcolato.
 
 --
 Helios
@@ -119,10 +119,10 @@ def tally_helios_decrypt(election_id):
     election = Election.objects.get(id=election_id)
     election.helios_trustee_decrypt()
     election_notify_admin.enqueue(election_id=election_id,
-                                subject='Helios Decrypt',
+                                subject='Decifrazione di Helios',
                                 body="""
-Helios has decrypted its portion of the tally
-for election %s.
+Helios ha decifrato la sua parte dello spoglio
+per l'elezione %s.
 
 --
 Helios
@@ -140,24 +140,25 @@ def voter_file_process(voter_file_id):
     skipped = ""
     if voter_file.num_skipped:
         skipped = """
-%s in the file %s not added, because those voters were already
-on the voter list (or listed twice in the file), or have opted out of
-Helios emails. Opted-out voters are listed in a separate email.
-""" % ("1 row" if voter_file.num_skipped == 1 else "%d rows" % voter_file.num_skipped,
-       "was" if voter_file.num_skipped == 1 else "were")
+%s del file non %s aggiunt%s, perché quei votanti erano già
+nell'elenco dei votanti (o compaiono due volte nel file), oppure hanno rifiutato
+le email di Helios. I votanti che hanno rifiutato le email sono elencati in un'email a parte.
+""" % ("1 riga" if voter_file.num_skipped == 1 else "%d righe" % voter_file.num_skipped,
+       "è stata" if voter_file.num_skipped == 1 else "sono state",
+       "a" if voter_file.num_skipped == 1 else "e")
 
     election_notify_admin.enqueue(election_id=voter_file.election.id,
-                                subject='voter file processed',
+                                subject='File dei votanti elaborato',
                                 body="""
-Your voter file upload for election %s
-has been processed.
+Il file dei votanti caricato per l'elezione %s
+è stato elaborato.
 
-%s been created.
+%s.
 %s
 --
 Helios
 """ % (voter_file.election.name,
-       "1 voter has" if voter_file.num_voters == 1 else "%d voters have" % voter_file.num_voters,
+       "È stato creato 1 votante" if voter_file.num_voters == 1 else "Sono stati creati %d votanti" % voter_file.num_voters,
        skipped))
 
 
@@ -168,24 +169,24 @@ def notify_admin_opted_out_voters(election_id, opted_out_voters):
     if not opted_out_voters:
         return
     
-    subject = f"Opted-out voters not added to election {election.name}"
+    subject = f"Votanti non aggiunti all'elezione {election.name} (hanno rifiutato le email)"
     
     body = f"""
-The following {len(opted_out_voters)} voters could not be added to election "{election.name}" 
-because they have opted out of receiving Helios emails:
+I seguenti {len(opted_out_voters)} votanti non sono stati aggiunti all'elezione "{election.name}"
+perché hanno rifiutato di ricevere le email di Helios:
 
 """
     
     for voter in opted_out_voters:
-        body += f"- {voter['name']} ({voter['email']}) [ID: {voter['voter_id']}, Type: {voter['voter_type']}]\n"
+        body += f"- {voter['name']} ({voter['email']}) [ID: {voter['voter_id']}, tipo: {voter['voter_type']}]\n"
     
     optin_path = reverse('optin_form')
     optin_url = f"{settings.URL_HOST}{optin_path}"
     
     body += f"""
 
-These voters will need to opt back in before they can be added to elections.
-They can opt back in at: {optin_url}
+Questi votanti dovranno riaccettare le email prima di poter essere aggiunti alle elezioni.
+Possono farlo qui: {optin_url}
 
 --
 Helios

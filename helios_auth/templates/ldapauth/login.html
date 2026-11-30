@@ -8,17 +8,17 @@
 	{{ form.non_field_errors }}
 	<input type="hidden" name="csrf_token" value="{{csrf_token}}" />
 		<div class="form-group {% if form.username.errors %}has-error{% endif %}">
-		<label for="username">{% trans "Username" %}</label>
-		<input type="text" name="username" class="form-control" id="username" {% if form.username.value %} value="{{form.username.value}}" {% endif %} placeholder="{% trans "Username" %}">
+		<label for="username">Nome utente</label>
+		<input type="text" name="username" class="form-control" id="username" {% if form.username.value %} value="{{form.username.value}}" {% endif %} placeholder="Nome utente">
 
 		</div> {{ form.username.errors }}
 		<div class="form-group {% if form.password.errors %}has-error{% endif %}">
 		
-		<label for="password">{% trans "Password" %}</label>
-		<input type="password" name="password" class="form-control" id="password" placeholder="{% trans "Password" %}"> {{ form.password.errors }}
+		<label for="password">Password</label>
+		<input type="password" name="password" class="form-control" id="password" placeholder="Password"> {{ form.password.errors }}
 		</div>
 		<div class="form-group">
-			<button type="submit" class="button">{% trans "Login" %}</button>
+			<button type="submit" class="button">Accedi</button>
 		</div>
 	</form>
 </div>

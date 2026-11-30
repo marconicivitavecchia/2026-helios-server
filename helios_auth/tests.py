@@ -248,7 +248,7 @@ class AuthCallbackFailureTests(TestCase):
             response = self.client.get(reverse('auth@after'), {'code': 'used_code', 'state': 'used_state'})
 
             self.assertEqual(response.status_code, 400)
-            self.assertContains(response, "Try signing in again", status_code=400)
+            self.assertContains(response, "Riprova ad accedere", status_code=400)
             self.assertContains(response, reverse('auth@start', kwargs={'system_name': system_name}), status_code=400)
             self.assertContains(response, "return_url=/helios/e/test-election", status_code=400)
             self.assertNotIn('user', self.client.session)
@@ -303,9 +303,9 @@ class AuthCallbackFailureTests(TestCase):
             ]))
 
         self.assertEqual(response.status_code, 400)
-        self.assertContains(response, "doesn&#x27;t have a verified primary email address", status_code=400)
+        self.assertContains(response, "non ha un indirizzo email principale verificato", status_code=400)
         self.assertContains(response, 'href="https://github.com/settings/emails"', status_code=400)
-        self.assertContains(response, "Try signing in again", status_code=400)
+        self.assertContains(response, "Riprova ad accedere", status_code=400)
         self.assertContains(response, "return_url=/helios/e/test-election", status_code=400)
         self.assertNotIn('user', self.client.session)
         self.assertFalse(models.User.objects.filter(user_type='github', user_id__iexact='octocat').exists())
@@ -316,7 +316,7 @@ class AuthCallbackFailureTests(TestCase):
             self._json_response([]))
 
         self.assertEqual(response.status_code, 400)
-        self.assertContains(response, "GitHub didn&#x27;t send back your account details", status_code=400)
+        self.assertContains(response, "GitHub non ha restituito i dati del tuo account", status_code=400)
         self.assertNotIn('user', self.client.session)
 
     def test_github_verified_primary_email_signs_in(self):
@@ -350,7 +350,7 @@ class UserBlackboxTests(TestCase):
     def test_logout(self):
         response = self.client.post(reverse("auth@logout"), follow=True)
 
-        self.assertContains(response, "not logged in")
+        self.assertContains(response, "accesso non effettuato")
         self.assertNotContains(response, "Foobar User")
 
     def test_email(self):
@@ -407,7 +407,7 @@ class LDAPAuthTests(TestCase):
         """ test if logs out using the auth system logout view """
         response = self.client.post(reverse(views.logout), follow=True)
         print(response.content)
-        self.assertContains(response, "not logged in")
+        self.assertContains(response, "accesso non effettuato")
         self.assertNotContains(response, "euclid")
 
 

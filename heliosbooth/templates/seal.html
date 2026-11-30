@@ -1,27 +1,31 @@
-<h3>Review your Ballot</h3>
+<h3>Controlla la tua scheda</h3>
 
 <div style="padding: 10px; margin-bottom: 10px; background-color: #eee; border: 1px #ddd solid;">
 {#foreach $T.questions as question}
 
-Question #{$T.question$index + 1}: {$T.question.short_name}<br>
+Domanda n. {$T.question$index + 1}: {$T.question.short_name}<br>
 {#if $T.choices[$T.question$index].length == 0}
-<div style="margin-left: 15px;">&#x2610; <b><i>No choice selected</i></b></div>
+{#if $T.question.list_preferences}
+<div style="margin-left: 15px;">&#x2610; <b><i>Scheda bianca (nessuna lista scelta)</i></b></div>
+{#else}
+<div style="margin-left: 15px;">&#x2610; <b><i>Nessuna scelta</i></b></div>
+{#/if}
 {#/if}
 {#foreach $T.choices[$T.question$index] as choice}
 <div style="margin-left: 15px;">&#x2713; <b>{$T.choice}</b></div>
 {#/for}
-{#if $T.choices[$T.question$index].length < $T.question.max}
-[{$T.choices[$T.question$index].length} selections out of possible {$T.question.min}-{$T.question.max}]<br />
+{#if !$T.question.list_preferences && $T.choices[$T.question$index].length < $T.question.max}
+[{$T.choices[$T.question$index].length} scelte su un massimo di {$T.question.max}]<br />
 {#/if}
-[<a onclick="BOOTH.show_question({$T.question$index}); return false;" href="#">change</a>]
+[<a onclick="BOOTH.show_question({$T.question$index}); return false;" href="#">modifica</a>]
 {#if !$T.question$last}<br><br>{#/if}
 {#/for}
 </div>
 
-<p>Your ballot tracker is <b><tt style="font-size: 1.5em; word-break: break-all;">{$T.encrypted_vote_hash}</tt></b>.
+<p>Il codice di tracciamento della tua scheda è <b><tt style="font-size: 1.5em; word-break: break-all;">{$T.encrypted_vote_hash}</tt></b>.
 
 <p>  
-  <button id="proceed_button" onclick="BOOTH.cast_ballot();">Proceed to Login</button><span id="loading_div"><img src="loading.gif" id="proceed_loading_img" /></span><br />
+  <button id="proceed_button" onclick="BOOTH.cast_ballot();">Continua e accedi</button><span id="loading_div"><img src="loading.gif" id="proceed_loading_img" /></span><br />
 </p>
 
 
@@ -35,15 +39,15 @@ Question #{$T.question$index + 1}: {$T.question.short_name}<br>
 
 {#if $T.election_metadata.use_advanced_audit_features}
 <div style="background: lightyellow; padding: 10px; border: 1px solid #ddd; max-width: 340px;">
-<h4 style="padding: 0px; margin:0px;"><a onclick="$('#auditbody').slideToggle(250);" href="#">Spoil & Audit</a> <span style="font-size: 0.8em; color: #444">[optional]</span></h4>
+<h4 style="padding: 0px; margin:0px;"><a onclick="$('#auditbody').slideToggle(250);" href="#">Annulla e verifica</a> <span style="font-size: 0.8em; color: #444">[facoltativo]</span></h4>
 <div id="auditbody" style="display:none;">
 <p>
-If you choose, you can spoil this ballot and reveal how your choices were encrypted. This is an optional auditing process.
+Se vuoi, puoi annullare questa scheda e vedere come sono state cifrate le tue scelte. È una verifica facoltativa.
 </p>
 <p>
-You will then be guided to re-encrypt your choices for final casting.
+Poi verrai guidato a cifrare di nuovo le tue scelte per il voto definitivo.
 </p>
-<button onclick="BOOTH.audit_ballot();" class="pretty">Spoil &amp; Audit</button>
+<button onclick="BOOTH.audit_ballot();" class="pretty">Annulla e verifica</button>
 </p>
 </div>
 </div>

@@ -1,7 +1,7 @@
 {% extends TEMPLATE_BASE %}
 
 {% block content %}
-<h1>Sign-in didn't go through</h1>
+<h1>Accesso non riuscito</h1>
 
 {% if error_message %}
 <p>{{ error_message }}</p>
@@ -10,14 +10,14 @@
 {% endif %}
 {% else %}
 <p>
-We couldn't finish signing you in. This usually happens when the sign-in
-page is refreshed or reopened with the back button partway through.
-It can also happen if the email address on your account isn't verified.
+Non siamo riusciti a completare l'accesso. Di solito succede quando la pagina
+di accesso viene ricaricata o riaperta con il pulsante «indietro» a metà della procedura.
+Può succedere anche se l'indirizzo email del tuo account non è verificato.
 </p>
 {% endif %}
 
 <p>
-<a class="button" href="{% url "auth@start" system_name=system_name %}?return_url={{ return_url|urlencode }}">Try signing in again</a>
+<a class="button" href="{% url "auth@start" system_name=system_name %}?return_url={{ return_url|urlencode }}">Riprova ad accedere</a>
 </p>
 
 {% endblock %}

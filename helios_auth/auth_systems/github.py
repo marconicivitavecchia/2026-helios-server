@@ -65,7 +65,7 @@ def get_user_info_after_auth(request):
   try:
     response.raise_for_status()
   except Exception as e:
-    raise AuthenticationError("GitHub didn't send back your account details. This is usually temporary, so please try again in a few minutes.") from e
+    raise AuthenticationError("GitHub non ha restituito i dati del tuo account. Di solito il problema è temporaneo: riprova fra qualche minuto.") from e
   user_data = response.json()
   user_id = user_data['login']
   user_name = user_data.get('name', user_id)
@@ -75,7 +75,7 @@ def get_user_info_after_auth(request):
   try:
     response.raise_for_status()
   except Exception as e:
-    raise AuthenticationError("GitHub didn't send back your email addresses. This is usually temporary, so please try again in a few minutes.") from e
+    raise AuthenticationError("GitHub non ha restituito i tuoi indirizzi email. Di solito il problema è temporaneo: riprova fra qualche minuto.") from e
   emails = response.json()
   user_email = None
   for email in emails:
@@ -84,8 +84,8 @@ def get_user_info_after_auth(request):
       break
   if not user_email:
     raise AuthenticationError(
-      "Your GitHub account doesn't have a verified primary email address. "
-      "Verify your primary email on GitHub, then try signing in again.",
+      "Il tuo account GitHub non ha un indirizzo email principale verificato. "
+      "Verifica l'indirizzo principale su GitHub, poi riprova ad accedere.",
       help_url="https://github.com/settings/emails",
     )
 

@@ -1,29 +1,29 @@
 {% extends "helios/templates/cryptobase.html" %}
 
 {% block content %}
-  <h2 class="title">{{election.name}} &mdash; Trustee {{trustee.name}} Home</span></h2>
+  <h2 class="title">{{election.name}} &mdash; Pagina dello scrutatore {{trustee.name}}</span></h2>
 
 <p>
 {% if trustee.public_key_hash %}
-You have successfully uploaded your public key.<br />
-Your public key fingerprint is: <b>{{trustee.public_key_hash}}</b>.<br />
-You can <a href="{% url "election@trustee@check-sk" election.uuid trustee.uuid %}">verify that you have the right secret key</a>.
+Hai caricato correttamente la tua chiave pubblica.<br />
+L'impronta della tua chiave pubblica è: <b>{{trustee.public_key_hash}}</b>.<br />
+Puoi <a href="{% url "election@trustee@check-sk" election.uuid trustee.uuid %}">verificare di avere la chiave segreta giusta</a>.
 {% else %}
-<a href="{% url "election@trustee@key-generator" election.uuid trustee.uuid %}">setup your key</a>
+<a href="{% url "election@trustee@key-generator" election.uuid trustee.uuid %}">prepara la tua chiave</a>
 {% endif %}
 </p>
 
 <p>
 {% if election.encrypted_tally %}
 {% if trustee.decryption_factors %}
-You have successfully uploaded your decryption.
+Hai caricato correttamente la tua decifrazione.
 {% else %}
-    The encrypted tally for this election is ready.<br />
-    <a href="{% url "election@trustee@decrypt-and-prove" election.uuid trustee.uuid %}">decrypt with your key</a>
+    Lo spoglio cifrato di questa elezione è pronto.<br />
+    <a href="{% url "election@trustee@decrypt-and-prove" election.uuid trustee.uuid %}">decifra con la tua chiave</a>
 {% endif %}
 {% else %}
-Once the tally is computed, come back here to provide your secret key for decryption purposes.<br />
-You should keep the email with your trustee homepage link, which contains the credentials needed to get back here.
+Quando lo spoglio sarà stato calcolato, torna qui per fornire la tua chiave segreta e permettere la decifrazione.<br />
+Conserva l'email con il collegamento alla tua pagina di scrutatore: contiene le credenziali per tornare qui.
 {% endif %}
 </p>
 

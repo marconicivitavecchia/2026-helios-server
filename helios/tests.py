@@ -1150,7 +1150,7 @@ class ElectionBlackboxTests(WebTest):
         self.client.get("/helios/elections/%s/voters/upload" % self.election.uuid)
         content = "password,v1,v1@example.com,Voter One\npassword,v2,v2@example.com,Voter Two\n".encode('utf-16')
         response = self._upload_voters(content)
-        self.assertContains(response, "first few rows of this file")
+        self.assertContains(response, "prime righe del file")
         self.assertContains(response, "v1@example.com")
 
     def test_upload_excel_unicode_text_voter_file(self):
@@ -1159,7 +1159,7 @@ class ElectionBlackboxTests(WebTest):
         self.client.get("/helios/elections/%s/voters/upload" % self.election.uuid)
         content = "password\tv1\tv1@example.com\tOne, Voter\r\npassword\tv2\tv2@example.com\tVoter Two\r\n".encode('utf-16')
         response = self._upload_voters(content)
-        self.assertContains(response, "first few rows of this file")
+        self.assertContains(response, "prime righe del file")
         self.assertContains(response, "One, Voter")
         self.assertContains(response, "v2@example.com")
 
@@ -1167,7 +1167,7 @@ class ElectionBlackboxTests(WebTest):
         self.setup_login(from_scratch=True)
         self.client.get("/helios/elections/%s/voters/upload" % self.election.uuid)
         response = self._upload_voters(b"password,v1,v1@example.com,Voter\x00 One\n")
-        self.assertContains(response, "first few rows of this file")
+        self.assertContains(response, "prime righe del file")
 
     def test_confirm_voter_upload_twice(self):
         # a double click or a resubmit confirms with no pending file in the session
@@ -1228,7 +1228,7 @@ class ElectionBlackboxTests(WebTest):
         response = self.client.get("/helios/elections/%s/voters/list" % self.election.uuid, follow=False)
         # check total count of voters
         if self.election.num_voters == 0:
-            self.assertContains(response, "no voters")
+            self.assertContains(response, "nessun votante")
         else:
             self.assertContains(response, "(of %s)" % self.election.num_voters)
 
@@ -1354,7 +1354,7 @@ class ElectionBlackboxTests(WebTest):
             finished_at=timezone.now())
         response = self.client.get("/helios/stats/", follow=False)
         self.assertStatusCode(response, 200)
-        self.assertContains(response, "<b>1</b> failed in the last day")
+        self.assertContains(response, "<b>1</b> fallite nell'ultimo giorno")
         response = self.client.post("/helios/stats/force-queue", {
                 "csrf_token": self.client.session['csrf_token']}, follow=False)
         self.assertRedirects(response, "/helios/stats/")
@@ -1383,11 +1383,11 @@ class ElectionBlackboxTests(WebTest):
 
         response = self.client.get("/helios/stats/recent-votes", follow=False)
         self.assertContains(response, '%s</a>' % self.election.name)
-        self.assertContains(response, "2 recently cast votes")
+        self.assertContains(response, "2 voti espressi di recente")
 
         self.election.soft_delete()
         response = self.client.get("/helios/stats/recent-votes", follow=False)
-        self.assertNotContains(response, "recently cast votes")
+        self.assertNotContains(response, "voti espressi di recente")
 
     def _setup_complete_election(self, election_params=None):
         "do the setup part of a whole election"
@@ -1422,14 +1422,14 @@ class ElectionBlackboxTests(WebTest):
 
         # check that helios is indeed a trustee
         response = self.client.get("/helios/elections/%s/trustees/view" % election_id)
-        self.assertContains(response, "Trustee #1")
+        self.assertContains(response, "Scrutatore n. 1")
 
         # add a few voters with an improperly placed email address
         FILE = "helios/fixtures/voter-badfile.csv"
         voters_file = open(FILE)
         response = self.client.post("/helios/elections/%s/voters/upload" % election_id, {'voters_file': voters_file, 'csrf_token': self.client.session['csrf_token']})
         voters_file.close()
-        self.assertContains(response, "HOLD ON")
+        self.assertContains(response, "ATTENZIONE")
 
         # add a few voters, via file upload
         # this file now includes a UTF-8 encoded unicode character
@@ -1439,7 +1439,7 @@ class ElectionBlackboxTests(WebTest):
         voters_file = open(FILE)
         response = self.client.post("/helios/elections/%s/voters/upload" % election_id, {'voters_file': voters_file, 'csrf_token': self.client.session['csrf_token']})
         voters_file.close()
-        self.assertContains(response, "first few rows of this file")
+        self.assertContains(response, "prime righe del file")
 
         # now we confirm the upload
         response = self.client.post("/helios/elections/%s/voters/upload" % election_id, {'confirm_p': "1", 'csrf_token': self.client.session['csrf_token']})
@@ -1451,7 +1451,7 @@ class ElectionBlackboxTests(WebTest):
         voters_file = open(FILE, mode='rb')
         response = self.client.post("/helios/elections/%s/voters/upload" % election_id, {'voters_file': voters_file, 'csrf_token': self.client.session['csrf_token']})
         voters_file.close()
-        self.assertContains(response, "first few rows of this file")
+        self.assertContains(response, "prime righe del file")
         
         # and we want to check that there are now voters
         response = self.client.get("/helios/elections/%s/voters/" % election_id)
@@ -1496,7 +1496,7 @@ class ElectionBlackboxTests(WebTest):
         assert "your password" in email_message.subject, "bad subject in email"
 
         # get the username and password
-        username = re.search('voter ID: (.*)', email_message.body).group(1)
+        username = re.search('ID di votante: (.*)', email_message.body).group(1)
         password = re.search('password: (.*)', email_message.body).group(1)
 
         # now log out as administrator
@@ -1535,8 +1535,8 @@ class ElectionBlackboxTests(WebTest):
         
         if need_login:
             if check_user_logged_in:
-                self.assertContains(cast_confirm_page, "You are logged in as")
-                self.assertContains(cast_confirm_page, "requires election-specific credentials")
+                self.assertContains(cast_confirm_page, "Hai effettuato l'accesso come")
+                self.assertContains(cast_confirm_page, "credenziali")
 
             # set the form
             login_form = cast_confirm_page.form
@@ -1547,7 +1547,7 @@ class ElectionBlackboxTests(WebTest):
             run_queued_tasks()
         else:
             # here we should be at the cast-confirm page and logged in
-            self.assertContains(cast_confirm_page, "CAST this ballot")
+            self.assertContains(cast_confirm_page, "VOTA con questa scheda")
 
             # confirm the vote, now with the actual form
             cast_form = cast_confirm_page.form
@@ -1700,7 +1700,7 @@ class ElectionBlackboxTests(WebTest):
 
         self.clear_login()
         response = self.client.get("/helios/elections/%s/voters/list" % election_id)
-        self.assertContains(response, "Anyone can vote")
+        self.assertContains(response, "Chiunque può votare")
 
         self.setup_login()
         response = self.client.post("/helios/elections/%s/voters/eligibility" % election_id, {
@@ -1709,7 +1709,7 @@ class ElectionBlackboxTests(WebTest):
 
         self.clear_login()
         response = self.client.get("/helios/elections/%s/voters/list" % election_id)
-        self.assertContains(response, "Only the voters listed here")
+        self.assertContains(response, "Solo i votanti elencati qui")
 
     def test_multiple_voter_uploads_with_aliases(self):
         """Test that uploading multiple voter files with aliases generates unique sequential aliases"""
@@ -1738,7 +1738,7 @@ class ElectionBlackboxTests(WebTest):
                 "/helios/elections/%s/voters/upload" % election_id,
                 {"voters_file": f, "csrf_token": self.client.session["csrf_token"]}
             )
-        self.assertContains(response, "first few rows")
+        self.assertContains(response, "prime righe")
 
         # Confirm first upload
         response = self.client.post(
@@ -1760,7 +1760,7 @@ class ElectionBlackboxTests(WebTest):
                 "/helios/elections/%s/voters/upload" % election_id,
                 {"voters_file": f, "csrf_token": self.client.session["csrf_token"]}
             )
-        self.assertContains(response, "first few rows")
+        self.assertContains(response, "prime righe")
 
         # Confirm second upload
         response = self.client.post(
@@ -1815,7 +1815,7 @@ class ElectionBlackboxTests(WebTest):
                 "/helios/elections/%s/voters/upload" % election_id,
                 {"voters_file": f, "csrf_token": self.client.session["csrf_token"]}
             )
-        self.assertContains(response, "first few rows")
+        self.assertContains(response, "prime righe")
 
         # Confirm upload
         response = self.client.post(
@@ -2203,8 +2203,8 @@ class EmailOptOutTests(TestCase):
         message = mail.outbox[-1]
         self.assertEqual(message.subject, 'Vote now: A & B')
         self.assertEqual(message.alternatives, [])
-        self.assertIn("Dear O'Brien & <Co>,", message.body)
-        self.assertIn("Your voter ID: o'brien&co@example.com", message.body)
+        self.assertIn("Ciao O'Brien & <Co>,", message.body)
+        self.assertIn("Il tuo ID di votante: o'brien&co@example.com", message.body)
         self.assertIn('http://example.com/vote?a=1&b=2', message.body)
         for entity in ['&amp;', '&#x27;', '&lt;', '&quot;']:
             self.assertNotIn(entity, message.body)
@@ -2218,8 +2218,8 @@ class EmailOptOutViewTests(WebTest):
         """Test that opt-out form page renders correctly"""
         response = self.client.get('/optout/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Opt Out of Helios Emails')
-        self.assertContains(response, 'Enter your email address to stop receiving all emails')
+        self.assertContains(response, 'Rifiuta le email di Helios')
+        self.assertContains(response, 'Inserisci il tuo indirizzo email per non ricevere più le email')
         self.assertContains(response, '<form class="prettyform" method="POST" action="">')
         self.assertContains(response, 'name="email"')
 
@@ -2227,8 +2227,8 @@ class EmailOptOutViewTests(WebTest):
         """Test that opt-in form page renders correctly"""
         response = self.client.get('/optin/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Opt Back Into Helios Emails')
-        self.assertContains(response, 'Enter your email address to resume receiving emails')
+        self.assertContains(response, 'Riattiva le email di Helios')
+        self.assertContains(response, 'Inserisci il tuo indirizzo email per tornare a ricevere le email')
         self.assertContains(response, '<form class="prettyform" method="POST" action="">')
         self.assertContains(response, 'name="email"')
 
@@ -2249,8 +2249,8 @@ class EmailOptOutViewTests(WebTest):
         """Test that opt-out success page renders correctly"""
         response = self.client.get('/optout/success/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Opt-Out Confirmation Sent')
-        self.assertContains(response, 'We have sent you a confirmation email')
+        self.assertContains(response, 'Conferma del rifiuto inviata')
+        self.assertContains(response, 'Ti abbiamo inviato un&#x27;email di conferma')
 
     def test_optout_confirm_with_valid_code(self):
         """Test opt-out confirmation with valid HMAC code"""
@@ -2263,9 +2263,9 @@ class EmailOptOutViewTests(WebTest):
         # GET should show the confirmation form
         response = self.client.get(f'/optout/confirm/{email}/{code}/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Confirm Opt-Out')
+        self.assertContains(response, 'Conferma il rifiuto delle email')
         self.assertContains(response, email)
-        self.assertContains(response, 'Please confirm that you want to opt out')
+        self.assertContains(response, 'Conferma di voler rifiutare tutte le email')
         self.assertContains(response, '<form class="prettyform" method="POST"')
 
         # Email should NOT be opted out yet
@@ -2276,7 +2276,7 @@ class EmailOptOutViewTests(WebTest):
             'csrf_token': self.client.session.get('csrf_token', '')
         })
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Successfully Opted Out')
+        self.assertContains(response, 'Rifiuto registrato')
         self.assertContains(response, email)
 
         # Now email should be opted out
@@ -2311,8 +2311,8 @@ class EmailOptOutViewTests(WebTest):
 
         response = self.client.post('/optin/', {'email': email})
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Good News!')
-        self.assertContains(response, f'The email address <strong>{email}</strong> is already receiving emails from Helios')
+        self.assertContains(response, 'Buone notizie!')
+        self.assertContains(response, f'<strong>{email}</strong> riceve già le email di Helios')
 
     def test_optin_confirm_with_valid_code(self):
         """Test opt-in confirmation with valid HMAC code"""
@@ -2326,9 +2326,9 @@ class EmailOptOutViewTests(WebTest):
         # GET should show the confirmation form
         response = self.client.get(f'/optin/confirm/{email}/{code}/')
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Confirm Opt-In')
+        self.assertContains(response, 'Conferma la riattivazione delle email')
         self.assertContains(response, email)
-        self.assertContains(response, 'Please confirm that you want to resume receiving emails')
+        self.assertContains(response, 'Conferma di voler tornare a ricevere le email')
         self.assertContains(response, '<form class="prettyform" method="POST"')
 
         # Email should still be opted out
@@ -2339,7 +2339,7 @@ class EmailOptOutViewTests(WebTest):
             'csrf_token': self.client.session.get('csrf_token', '')
         })
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Successfully Opted Back In')
+        self.assertContains(response, 'Riattivazione registrata')
         self.assertContains(response, email)
 
         # Now email should no longer be opted out
@@ -2689,7 +2689,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/admins/')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Administrators')
+        self.assertContains(response, 'Amministratori')
         self.assertContains(response, self.admin.user_id)
 
     def test_admins_list_view_as_non_admin(self):
@@ -2710,7 +2710,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/admins/add')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Add Administrator')
+        self.assertContains(response, 'Aggiungi un amministratore')
         self.assertContains(response, 'name="email"')
 
     def test_add_admin_success(self):
@@ -2733,7 +2733,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
             'csrf_token': self.client.session['csrf_token']
         })
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'No user found')
+        self.assertContains(response, 'Nessun utente trovato')
 
     def test_add_admin_already_creator(self):
         """Test adding election creator as admin shows error"""
@@ -2743,7 +2743,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
             'csrf_token': self.client.session['csrf_token']
         })
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'already the election creator')
+        self.assertContains(response, 'ha già creato l&#x27;elezione')
 
     def test_add_admin_already_admin(self):
         """Test adding existing admin shows error"""
@@ -2754,7 +2754,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
             'csrf_token': self.client.session['csrf_token']
         })
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'already an administrator')
+        self.assertContains(response, 'già un amministratore')
 
     def test_add_admin_multiple_users_same_email(self):
         """Test that multiple users with same email shows selection"""
@@ -2777,7 +2777,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
             'csrf_token': self.client.session['csrf_token']
         })
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Multiple users were found')
+        self.assertContains(response, 'più utenti con l\'email')
         self.assertContains(response, 'google')
         self.assertContains(response, 'facebook')
 
@@ -2814,7 +2814,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/admins/remove?email={self.other_user.user_id}&user_type={self.other_user.user_type}')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Remove Administrator')
+        self.assertContains(response, 'Rimuovi un amministratore')
         self.assertContains(response, self.other_user.user_id)
 
     def test_remove_admin_success(self):
@@ -2852,7 +2852,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
         self.election.admins.add(self.other_user)
         self.setup_login(self.other_user)
         response = self.client.get(f'/helios/elections/{self.election.uuid}/admins/')
-        self.assertContains(response, '(you)')
+        self.assertContains(response, '(tu)')
         # The remove link should not appear for themselves
         self.assertNotContains(response, f'email={self.other_user.user_id}&amp;user_type={self.other_user.user_type}')
 
@@ -2869,7 +2869,7 @@ class ElectionMultipleAdminsViewTests(WebTest):
         """Test that election view shows administrators link for admins"""
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/view')
-        self.assertContains(response, 'administrators')
+        self.assertContains(response, 'amministratori')
 
 
 class VoterEmailCutoffTests(TestCase):
@@ -2911,7 +2911,7 @@ class VoterEmailCutoffTests(TestCase):
         can_send, reason = self.election.can_send_voter_emails()
         self.assertFalse(can_send)
         self.assertIsNotNone(reason)
-        self.assertIn('3 weeks', reason)
+        self.assertIn('3 settimane', reason)
 
     def test_reason_message_format(self):
         """Test that reason message is properly formatted"""
@@ -2921,7 +2921,7 @@ class VoterEmailCutoffTests(TestCase):
 
         can_send, reason = self.election.can_send_voter_emails()
         self.assertFalse(can_send)
-        self.assertEqual(reason, "Election was tallied more than 3 weeks ago")
+        self.assertEqual(reason, "Lo spoglio dell'elezione è stato fatto più di 3 settimane fa")
 
     def test_cutoff_respects_settings(self):
         """Test that cutoff respects HELIOS_VOTER_EMAIL_CUTOFF_WEEKS setting"""
@@ -2933,7 +2933,7 @@ class VoterEmailCutoffTests(TestCase):
 
             can_send, reason = self.election.can_send_voter_emails()
             self.assertFalse(can_send)
-            self.assertIn('2 weeks', reason)
+            self.assertIn('2 settimane', reason)
 
     def test_singular_week_in_reason(self):
         """Test that reason uses singular 'week' when cutoff is 1"""
@@ -2944,7 +2944,7 @@ class VoterEmailCutoffTests(TestCase):
 
             can_send, reason = self.election.can_send_voter_emails()
             self.assertFalse(can_send)
-            self.assertEqual(reason, "Election was tallied more than 1 week ago")
+            self.assertEqual(reason, "Lo spoglio dell'elezione è stato fatto più di 1 settimana fa")
 
 
 class PrivateElectionLoginTests(WebTest):
@@ -3028,7 +3028,7 @@ class PrivateElectionLoginTests(WebTest):
         session.save()
 
         response = self._login_page()
-        self.assertContains(response, 'which is not a voter in this election')
+        self.assertContains(response, 'questo account non è tra i votanti di questa elezione')
 
 
     def _log_in(self, user_type, user_id):
@@ -3189,7 +3189,7 @@ class VoterEmailCutoffViewTests(WebTest):
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/voters/email')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Subject: &lt;SUBJECT&gt;')
+        self.assertContains(response, 'Oggetto: &lt;SUBJECT&gt;')
         self.assertContains(response, '&lt;BODY&gt;')
         self.assertContains(response, 'Board &lt;b&gt;election&lt;/b&gt;')
         self.assertNotContains(response, '<b>election</b>')
@@ -3204,8 +3204,8 @@ class VoterEmailCutoffViewTests(WebTest):
             'send_to': 'all'
         })
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Remove &lt;SUBJECT&gt;')
-        self.assertContains(response, 'Remove &lt;VOTER_NAME&gt;, &lt;SMART_TRACKER&gt;')
+        self.assertContains(response, 'Rimuovi &lt;SUBJECT&gt;')
+        self.assertContains(response, 'Rimuovi &lt;VOTER_NAME&gt;, &lt;SMART_TRACKER&gt;')
 
     def test_voters_email_accepts_custom_message(self):
         self.setup_login()
@@ -3256,7 +3256,7 @@ class VoterEmailCutoffViewTests(WebTest):
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/voters/list')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'email voters')
+        self.assertContains(response, 'invia email ai votanti')
         # Should have a link, not a disabled button
         self.assertContains(response, 'href')
 
@@ -3268,9 +3268,9 @@ class VoterEmailCutoffViewTests(WebTest):
         self.setup_login()
         response = self.client.get(f'/helios/elections/{self.election.uuid}/voters/list')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'email voters')
+        self.assertContains(response, 'invia email ai votanti')
         self.assertContains(response, 'disabled')
-        self.assertContains(response, '3 weeks ago')
+        self.assertContains(response, '3 settimane fa')
 
     def test_voters_list_passes_email_availability_to_template(self):
         """Test that voters_list view passes email availability info to template"""
@@ -3284,7 +3284,7 @@ class VoterEmailCutoffViewTests(WebTest):
         # Note: We can't directly access response.context in WebTest,
         # but we can verify the rendered output
         self.assertContains(response, 'disabled')
-        self.assertContains(response, 'Election was tallied more than')
+        self.assertContains(response, 'Lo spoglio dell&#x27;elezione è stato fatto più di')
 
     def test_individual_voter_email_link_disabled_when_old_tally(self):
         """Test that individual voter email links are disabled when blocked"""
@@ -3501,8 +3501,8 @@ class PasswordResendTests(WebTest):
         """Test that GET request shows the resend form"""
         response = self.client.get(self.get_resend_url())
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Voter ID')
-        self.assertContains(response, 'Resend')
+        self.assertContains(response, 'ID di votante')
+        self.assertContains(response, 'Invia di nuovo le credenziali')
 
     def test_post_valid_voter_shows_success_and_sends_email(self):
         """Test that POST with valid voter ID shows success message and sends email"""
@@ -3518,14 +3518,14 @@ class PasswordResendTests(WebTest):
         })
         run_queued_tasks()
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'email with your voting credentials has been sent')
+        self.assertContains(response, "abbiamo inviato un'email con le sue credenziali di voto")
 
         # Check that an email was queued
         self.assertEqual(len(mail.outbox), num_messages_before + 1)
         email_message = mail.outbox[-1]
         # Email 'to' field may include name like '"Test Voter" <voter@example.com>'
         self.assertTrue(any('voter@example.com' in recipient for recipient in email_message.to))
-        self.assertIn('credentials', email_message.subject.lower())
+        self.assertIn('credenziali', email_message.subject.lower())
         self.assertIn(self.voter.voter_login_id, email_message.body)
         self.assertIn(self.voter.voter_password, email_message.body)
 
@@ -3543,7 +3543,7 @@ class PasswordResendTests(WebTest):
         run_queued_tasks()
         self.assertStatusCode(response, 200)
         # Should still show success message to prevent enumeration attacks
-        self.assertContains(response, 'email with your voting credentials has been sent')
+        self.assertContains(response, "abbiamo inviato un'email con le sue credenziali di voto")
 
         # But no email should have been sent
         self.assertEqual(len(mail.outbox), num_messages_before)
@@ -3559,7 +3559,7 @@ class PasswordResendTests(WebTest):
         })
         run_queued_tasks()
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'valid voter ID')
+        self.assertContains(response, 'ID di votante')
 
     def test_resend_blocked_when_election_too_old(self):
         """Test that password resend is blocked when election tally is too old"""
@@ -3568,7 +3568,7 @@ class PasswordResendTests(WebTest):
 
         response = self.client.get(self.get_resend_url())
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'weeks ago')
+        self.assertContains(response, 'settimane fa')
 
     def test_link_appears_on_cast_confirm_page(self):
         """Test that resend link appears on cast confirm password template"""
@@ -3604,7 +3604,7 @@ class PasswordResendTests(WebTest):
         run_queued_tasks()
         # Should still show success (doesn't reveal that email is missing)
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'email with your voting credentials has been sent')
+        self.assertContains(response, "abbiamo inviato un'email con le sue credenziali di voto")
 
         # But no email should have been sent since voter has no email
         self.assertEqual(len(mail.outbox), num_messages_before)
@@ -3695,7 +3695,7 @@ class PendingVotesTests(TestCase):
 
         # Should show pending votes message, not redirect
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'still being processed')
+        self.assertContains(response, 'in elaborazione')
 
         # Election should not have started tallying
         self.election.refresh_from_db()
@@ -3779,14 +3779,14 @@ class UserSearchTests(WebTest):
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'User Search')
+        self.assertContains(response, 'Ricerca utenti')
 
     def test_user_search_empty_query(self):
         """Test user search with no query returns prompt"""
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Enter a search term')
+        self.assertContains(response, 'Inserisci un termine per cercare gli utenti')
 
     def test_user_search_by_name(self):
         """Test searching for users by name"""
@@ -3809,7 +3809,7 @@ class UserSearchTests(WebTest):
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search?q=ben@adida.net')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Elections as Administrator')
+        self.assertContains(response, 'Elezioni come amministratore')
         self.assertContains(response, 'Test User Search Election 1')
         self.assertContains(response, 'Test User Search Election 2')
 
@@ -3818,7 +3818,7 @@ class UserSearchTests(WebTest):
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search?q=ben@adida.net')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Elections as Voter')
+        self.assertContains(response, 'Elezioni come votante')
         self.assertContains(response, 'Test User Search Election 2')
 
     def test_user_search_shows_elections_as_trustee(self):
@@ -3826,7 +3826,7 @@ class UserSearchTests(WebTest):
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search?q=ben@adida.net')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Elections as Trustee')
+        self.assertContains(response, 'Elezioni come scrutatore')
         self.assertContains(response, 'Test User Search Election 1')
 
     def test_user_search_no_results(self):
@@ -3834,7 +3834,7 @@ class UserSearchTests(WebTest):
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search?q=nonexistent@example.com')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'No users found')
+        self.assertContains(response, 'Nessun utente corrisponde')
 
     def test_user_search_case_insensitive(self):
         """Test that user search is case insensitive"""
@@ -3848,7 +3848,7 @@ class UserSearchTests(WebTest):
         self.setup_login(self.site_admin)
         response = self.client.get('/helios/stats/user-search?q=ben@adida.net')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'User Type')
+        self.assertContains(response, 'Tipo di utente')
         self.assertContains(response, 'google')
 
     def test_user_search_shows_admin_status(self):
@@ -3858,13 +3858,13 @@ class UserSearchTests(WebTest):
         # Search for site admin
         response = self.client.get('/helios/stats/user-search?q=mccio')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Site Admin')
-        self.assertContains(response, 'Yes')
+        self.assertContains(response, 'Amministratore del sito')
+        self.assertContains(response, 'Sì')
 
         # Search for regular user
         response = self.client.get('/helios/stats/user-search?q=ben@adida.net')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'Site Admin')
+        self.assertContains(response, 'Amministratore del sito')
         self.assertContains(response, 'No')
 
 
@@ -3902,7 +3902,7 @@ class VoterUploadRestrictionTests(WebTest):
 
         can_modify, reason = self.election.can_modify_voters()
         self.assertFalse(can_modify)
-        self.assertEqual(reason, "Election has been tallied")
+        self.assertEqual(reason, "Lo spoglio dell'elezione è già stato fatto")
 
     def test_can_modify_voters_blocked_when_tallying_started(self):
         self.election.tallying_started_at = datetime.datetime.utcnow()
@@ -3910,7 +3910,7 @@ class VoterUploadRestrictionTests(WebTest):
 
         can_modify, reason = self.election.can_modify_voters()
         self.assertFalse(can_modify)
-        self.assertEqual(reason, "Tallying has started")
+        self.assertEqual(reason, "Lo spoglio è iniziato")
 
     def test_voter_upload_view_returns_403_when_blocked(self):
         self.setup_login()
@@ -3928,7 +3928,7 @@ class VoterUploadRestrictionTests(WebTest):
         response = self.client.get("/helios/elections/%s/voters/list" % self.election.uuid)
         self.assertStatusCode(response, 200)
         self.assertContains(response, 'disabled')
-        self.assertContains(response, 'Tallying has started')
+        self.assertContains(response, 'Lo spoglio è iniziato')
 
 
 class VoterDeleteRestrictionTests(WebTest):
@@ -4234,8 +4234,8 @@ class TieResultViewTests(WebTest):
     def test_tie_shown_on_results(self):
         self.election.result = [[6, 3, 3]]
         response = self.view()
-        self.assertEqual(response.content.decode().count('<em>(tied)</em>'), 2)
-        self.assertContains(response, 'so 1 seat is left unfilled')
+        self.assertEqual(response.content.decode().count('<em>(pari merito)</em>'), 2)
+        self.assertContains(response, '1 posto resta vacante')
 
     def test_no_tie_on_results(self):
         self.election.result = [[6, 4, 3]]
@@ -4483,7 +4483,7 @@ class UndecryptableTallyTests(WebTest):
         self.set_trustee_factors([[1 for _ in q] for q in self.correct_factors()])
         with self.assertLogs(level='ERROR'):
             response = self.combine()
-        self.assertContains(response, "don't decrypt the tally, so no result was saved")
+        self.assertContains(response, "non decifrano lo spoglio, quindi nessun risultato è stato salvato")
         self.assertIsNone(models.Election.objects.get(uuid=self.election.uuid).result)
 
     def test_good_factors_are_saved_as_result(self):
@@ -4498,7 +4498,7 @@ class UndecryptableTallyTests(WebTest):
         self.election.result_released_at = datetime.datetime.utcnow()
         self.election.save()
         response = self.client.get("/helios/elections/%s/view" % self.election.uuid)
-        self.assertContains(response, "The tally could not be decrypted")
+        self.assertContains(response, "Lo spoglio non ha potuto essere decifrato")
 
     def test_undecrypted_result_cannot_be_released(self):
         self.election.result = [[None, None]]
@@ -4507,8 +4507,8 @@ class UndecryptableTallyTests(WebTest):
         self.login_admin()
         response = self.client.get("/helios/elections/%s/view" % self.election.uuid)
         # the admin is offered to combine the decryptions again, not to release
-        self.assertNotContains(response, 'release result')
-        self.assertContains(response, 'compute results')
+        self.assertNotContains(response, 'pubblica i risultati')
+        self.assertContains(response, 'calcola i risultati')
         self.election.release_result()
         self.assertIsNone(self.election.result_released_at)
 
@@ -4679,6 +4679,6 @@ class NewTrusteeViewTests(WebTest):
         # submitting the same email again (e.g. a double-click or retry) used to raise IntegrityError
         response = self._post('Trustee One Again', 'trustee1@example.com')
         self.assertStatusCode(response, 200)
-        self.assertContains(response, 'There is already a trustee with that email address')
+        self.assertContains(response, 'c&#x27;è già uno scrutatore con questo indirizzo email')
         self.assertContains(response, 'value="Trustee One Again"')
         self.assertEqual(models.Trustee.objects.filter(election=self.election, email='trustee1@example.com').count(), 1)

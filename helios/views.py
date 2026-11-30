@@ -88,10 +88,10 @@ def admin_autologin(request):
   
   users = User.objects.filter(admin_p=True)
   if len(users) == 0:
-    return HttpResponse("no admin users!")
+    return HttpResponse("Non ci sono utenti amministratori!")
 
   if len(users) == 0:
-    return HttpResponse("no users!")
+    return HttpResponse("Non ci sono utenti!")
 
   user = users[0]
   request.session['user'] = {'type' : user.user_type, 'user_id' : user.user_id}
@@ -164,7 +164,7 @@ def trustee_keygenerator(request, election, trustee):
   A key generator with the current params, like the trustee home but without a specific election.
   """
   if election.frozen_at:
-    return HttpResponseForbidden("the election is frozen, so trustee keys can no longer be changed")
+    return HttpResponseForbidden("L'elezione è congelata: le chiavi degli scrutatori non si possono più modificare")
 
   eg_params_json = utils.to_json(ELGAMAL_PARAMS_LD_OBJECT.toJSONDict())
 
@@ -173,7 +173,7 @@ def trustee_keygenerator(request, election, trustee):
 @login_required
 def elections_administered(request):
   if not can_create_election(request):
-    return HttpResponseForbidden('only an administrator has elections to administer')
+    return HttpResponseForbidden('Solo un amministratore ha elezioni da amministrare')
   
   user = get_user(request)
   elections = Election.get_by_user_as_admin(user)
@@ -191,7 +191,7 @@ def elections_voted(request):
 @login_required
 def election_new(request):
   if not can_create_election(request):
-    return HttpResponseForbidden('only an administrator can create an election')
+    return HttpResponseForbidden('Solo un amministratore può creare un\'elezione')
     
   error = None
   
@@ -223,9 +223,9 @@ def election_new(request):
           election.generate_trustee(ELGAMAL_PARAMS)
           return HttpResponseRedirect(settings.SECURE_URL_HOST + reverse(url_names.election.ELECTION_VIEW, args=[election.uuid]))
         except IntegrityError:
-          error = "An election with short name %s already exists" % election_params['short_name']
+          error = "Esiste già un'elezione con il nome breve %s" % election_params['short_name']
       else:
-        error = "No special characters allowed in the short name."
+        error = "Nel nome breve non sono ammessi caratteri speciali."
     
   return render_template(request, "election_new", {'election_form': election_form, 'error': error})
   
@@ -256,7 +256,7 @@ def one_election_edit(request, election):
         election.save()
         return HttpResponseRedirect(settings.SECURE_URL_HOST + reverse(url_names.election.ELECTION_VIEW, args=[election.uuid]))
       except IntegrityError:
-        error = "An election with short name %s already exists" % clean_data['short_name']
+        error = "Esiste già un'elezione con il nome breve %s" % clean_data['short_name']
 
   return render_template(request, "election_edit", {'election_form' : election_form, 'election' : election, 'error': error})
 
@@ -424,7 +424,7 @@ def new_trustee(request, election):
     if Trustee.objects.filter(election = election, email = email).exists():
       return render_template(request, 'new_trustee', {
           'election' : election, 'name' : name, 'email' : email,
-          'error' : 'There is already a trustee with that email address for this election.'})
+          'error' : 'Per questa elezione c\'è già uno scrutatore con questo indirizzo email.'})
 
     trustee = Trustee(uuid = str(uuid.uuid4()), election = election, name=name, email=email)
     trustee.save()
@@ -484,7 +484,7 @@ def election_admin_add(request, election):
     if not email:
       return render_template(request, 'election_admin_add', {
         'election': election,
-        'error': 'Please enter an email address.'
+        'error': 'Inserisci un indirizzo email.'
       })
 
     # Check if a specific auth type was selected (when multiple users have same email)
@@ -493,7 +493,7 @@ def election_admin_add(request, election):
       try:
         new_admin = User.objects.get(user_id=email, user_type=selected_auth_type)
       except User.DoesNotExist:
-        raise Http404("User not found")
+        raise Http404("Utente non trovato")
     else:
       # Find users by email - they must have logged in to Helios at least once
       # Note: same email can exist across multiple auth systems (google, facebook, etc.)
@@ -502,7 +502,7 @@ def election_admin_add(request, election):
       if not matching_users:
         return render_template(request, 'election_admin_add', {
           'election': election,
-          'error': 'No user found with that email. They must log in to Helios at least once before being added as an administrator.'
+          'error': 'Nessun utente trovato con questa email. La persona deve aver effettuato almeno una volta l\'accesso a Helios prima di essere aggiunta come amministratore.'
         })
 
       if len(matching_users) > 1:
@@ -519,14 +519,14 @@ def election_admin_add(request, election):
     if new_admin == election.admin:
       return render_template(request, 'election_admin_add', {
         'election': election,
-        'error': 'This user is already the election creator.'
+        'error': 'Questo utente ha già creato l\'elezione.'
       })
 
     # Check if already an admin
     if election.admins.filter(pk=new_admin.pk).exists():
       return render_template(request, 'election_admin_add', {
         'election': election,
-        'error': 'This user is already an administrator.'
+        'error': 'Questo utente è già un amministratore.'
       })
 
     # Add the new admin
@@ -547,24 +547,24 @@ def election_admin_remove(request, election):
   current_user = get_user(request)
 
   if not user_email or not user_type:
-    raise Http404("No user specified")
+    raise Http404("Nessun utente indicato")
 
   try:
     admin_to_remove = User.objects.get(user_id=user_email, user_type=user_type)
   except User.DoesNotExist:
-    raise Http404("User not found")
+    raise Http404("Utente non trovato")
 
   # Cannot remove the original creator
   if admin_to_remove == election.admin:
-    return HttpResponseForbidden("Cannot remove the election creator.")
+    return HttpResponseForbidden("Non si può rimuovere chi ha creato l'elezione.")
 
   # Cannot remove yourself
   if admin_to_remove == current_user:
-    return HttpResponseForbidden("You cannot remove yourself as an administrator.")
+    return HttpResponseForbidden("Non puoi rimuovere te stesso dagli amministratori.")
 
   # Check if this user is actually an admin
   if not election.admins.filter(pk=admin_to_remove.pk).exists():
-    raise Http404("User is not an administrator of this election")
+    raise Http404("L'utente non è un amministratore di questa elezione")
 
   if request.method == "GET":
     return render_template(request, 'election_admin_remove', {
@@ -588,8 +588,8 @@ def trustee_login(request, election_short_name, trustee_email, trustee_secret):
         set_logged_in_trustee(request, trustee)
         return HttpResponseRedirect(settings.SECURE_URL_HOST + reverse(url_names.election.ELECTION_TRUSTEE_HOME, args=[election.uuid, trustee.uuid]))
     # bad secret or no such trustee
-    raise Http404("Trustee not recognized.")
-  raise Http404("No election {} found.".format(election_short_name))
+    raise Http404("Scrutatore non riconosciuto.")
+  raise Http404("Nessuna elezione {} trovata.".format(election_short_name))
 
 @election_admin()
 def trustee_send_url(request, election, trustee_uuid):
@@ -601,9 +601,9 @@ def trustee_send_url(request, election, trustee_uuid):
   
   body = """
 
-You are a trustee for %s.
+Sei uno scrutatore per l'elezione %s.
 
-Your trustee dashboard is at
+La tua pagina di scrutatore è a questo indirizzo:
 
   %s
   
@@ -611,7 +611,7 @@ Your trustee dashboard is at
 Helios  
 """ % (election.name, url)
 
-  utils.send_email(settings.SERVER_EMAIL, ["%s <%s>" % (trustee.name, trustee.email)], 'your trustee homepage for %s' % election.name, body)
+  utils.send_email(settings.SERVER_EMAIL, ["%s <%s>" % (trustee.name, trustee.email)], 'la tua pagina di scrutatore per %s' % election.name, body)
 
   logging.info("URL %s " % url)
   return HttpResponseRedirect(settings.SECURE_URL_HOST + reverse(url_names.election.ELECTION_TRUSTEES_VIEW, args = [election.uuid]))
@@ -630,7 +630,7 @@ def trustee_upload_pk(request, election, trustee):
     check_csrf(request)
 
     if election.frozen_at:
-      return HttpResponseForbidden("the election is frozen, so trustee keys can no longer be changed")
+      return HttpResponseForbidden("L'elezione è congelata: le chiavi degli scrutatori non si possono più modificare")
 
     # get the public key and the hash, and add it
     public_key_and_proof = utils.from_json(request.POST['public_key_json'])
@@ -648,13 +648,13 @@ def trustee_upload_pk(request, election, trustee):
       # keys and votes are encrypted under it: a new trustee key couldn't decrypt them.
       # Check under the same row lock freeze takes, so the two can't interleave.
       if Election.objects.select_for_update().get(pk=election.pk).frozen_at:
-        return HttpResponseForbidden("the election is frozen, so trustee keys can no longer be changed")
+        return HttpResponseForbidden("L'elezione è congelata: le chiavi degli scrutatori non si possono più modificare")
 
       trustee.save()
     
     # send a note to admin
     try:
-      election.admin.send_message("%s - trustee pk upload" % election.name, "trustee %s (%s) uploaded a pk." % (trustee.name, trustee.email))
+      election.admin.send_message("%s - chiave dello scrutatore caricata" % election.name, "Lo scrutatore %s (%s) ha caricato la sua chiave pubblica." % (trustee.name, trustee.email))
     except:
       # oh well, no message sent
       pass
@@ -799,7 +799,7 @@ def password_voter_resend(request, election):
   if not VOTERS_EMAIL:
     return render_template(request, 'password_voter_resend', {
       'election': election,
-      'error': 'Email sending is not enabled on this server.'
+      'error': 'L\'invio delle email non è attivo su questo server.'
     })
 
   can_send, reason = election.can_send_voter_emails()
@@ -824,7 +824,7 @@ def password_voter_resend(request, election):
     return render_template(request, 'password_voter_resend', {
       'election': election,
       'resend_form': resend_form,
-      'error': 'Please enter a valid voter ID.'
+      'error': 'Inserisci un ID di votante valido.'
     })
 
   voter_id = resend_form.cleaned_data['voter_id'].strip()
@@ -918,7 +918,7 @@ def one_election_cast_confirm(request, election):
 
     # status update this vote
     if voter and voter.can_update_status():
-      status_update_label = voter.user.update_status_template() % "your ballot tracker"
+      status_update_label = voter.user.update_status_template() % "il codice di tracciamento della tua scheda"
       status_update_message = "I voted in %s - my ballot tracker is %s.. #heliosvoting" % (get_election_url(election),cast_vote.vote_hash[:10])
     else:
       status_update_label = None
@@ -1289,7 +1289,7 @@ def _register_voter(election, user):
 @election_view()
 def one_election_register(request, election):
   if not election.openreg:
-    return HttpResponseForbidden('registration is closed for this election')
+    return HttpResponseForbidden('Le iscrizioni a questa elezione sono chiuse')
     
   check_csrf(request)
     
@@ -1478,7 +1478,7 @@ def trustee_upload_decryption(request, election, trustee):
     
     try:
       # send a note to admin
-      election.admin.send_message("%s - trustee partial decryption" % election.name, "trustee %s (%s) did their partial decryption." % (trustee.name, trustee.email))
+      election.admin.send_message("%s - decifrazione parziale dello scrutatore" % election.name, "Lo scrutatore %s (%s) ha eseguito la sua decifrazione parziale." % (trustee.name, trustee.email))
     except:
       # ah well
       pass
@@ -1822,10 +1822,10 @@ def voters_upload(request, election):
         try:
           voters = [v for v in voter_file_obj.itervoters()][:5]
           if len(voters) == 0:
-            raise Exception("no valid lines found in voter file")
+            raise Exception("nessuna riga valida trovata nel file dei votanti")
         except Exception as e:
           voters = []
-          problems.append("your CSV file could not be processed because %s" % str(e))
+          problems.append("il file CSV non può essere elaborato perché %s" % str(e))
 
         return render_template(request, 'voters_upload_confirm', {'election': election, 'voters': voters, 'problems': problems})
       else:
@@ -1857,10 +1857,10 @@ def voters_email(request, election):
     return HttpResponseRedirect(settings.SECURE_URL_HOST + reverse(url_names.election.ELECTION_VIEW, args=[election.uuid]))
 
   TEMPLATES = [
-    ('vote', 'Time to Vote'),
-    ('simple', 'Simple'),
-    ('info', 'Additional Info'),
-    ('result', 'Election Result')
+    ('vote', 'È il momento di votare'),
+    ('simple', 'Semplice'),
+    ('info', 'Informazioni aggiuntive'),
+    ('result', 'Risultati dell\'elezione')
     ]
 
   template = request.GET.get('template', 'vote')
@@ -2055,8 +2055,8 @@ def optout_form(request):
     if request.method == "GET":
         return render_template(request, 'optout_form', {
             'action': 'optout',
-            'title': 'Opt Out of Helios Emails',
-            'description': 'Enter your email address to stop receiving all emails from Helios voting system.'
+            'title': 'Rifiuta le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per non ricevere più le email del sistema di voto Helios.'
         })
     
     # POST: Process opt-out request
@@ -2065,17 +2065,17 @@ def optout_form(request):
     if not email:
         return render_template(request, 'optout_form', {
             'action': 'optout',
-            'title': 'Opt Out of Helios Emails',
-            'description': 'Enter your email address to stop receiving all emails from Helios voting system.',
-            'error': 'Email address is required'
+            'title': 'Rifiuta le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per non ricevere più le email del sistema di voto Helios.',
+            'error': 'L\'indirizzo email è obbligatorio'
         })
     
     if not validate_email(email):
         return render_template(request, 'optout_form', {
             'action': 'optout',
-            'title': 'Opt Out of Helios Emails',
-            'description': 'Enter your email address to stop receiving all emails from Helios voting system.',
-            'error': 'Invalid email address'
+            'title': 'Rifiuta le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per non ricevere più le email del sistema di voto Helios.',
+            'error': 'Indirizzo email non valido'
         })
     
     # Generate confirmation code
@@ -2109,9 +2109,9 @@ Helios Voting System
     except Exception as e:
         return render_template(request, 'optout_form', {
             'action': 'optout',
-            'title': 'Opt Out of Helios Emails',
-            'description': 'Enter your email address to stop receiving all emails from Helios voting system.',
-            'error': f'Failed to send confirmation email: {str(e)}'
+            'title': 'Rifiuta le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per non ricevere più le email del sistema di voto Helios.',
+            'error': f'Invio dell\'email di conferma non riuscito: {str(e)}'
         })
 
 
@@ -2120,8 +2120,8 @@ def optout_success(request):
     """Show opt-out success page"""
     return render_template(request, 'optout_success', {
         'action': 'optout',
-        'title': 'Opt-Out Confirmation Sent',
-        'message': 'We have sent you a confirmation email. Please click the link in the email to complete your opt-out request.'
+        'title': 'Conferma del rifiuto inviata',
+        'message': 'Ti abbiamo inviato un\'email di conferma. Clicca il collegamento nell\'email per completare la richiesta di rifiuto.'
     })
 
 
@@ -2129,14 +2129,14 @@ def optout_success(request):
 def optout_confirm(request, email, code):
     """Confirm opt-out with HMAC verification"""
     if not utils.verify_email_confirmation_code(email, 'optout', code):
-        raise Http404("Invalid confirmation link")
+        raise Http404("Collegamento di conferma non valido")
 
     if request.method == "GET":
         # Show confirmation form
         return render_template(request, 'optout_confirm_form', {
             'action': 'optout',
-            'title': 'Confirm Opt-Out',
-            'description': 'Please confirm that you want to opt out of all Helios voting system emails.',
+            'title': 'Conferma il rifiuto delle email',
+            'description': 'Conferma di voler rifiutare tutte le email del sistema di voto Helios.',
             'email': email
         })
 
@@ -2151,8 +2151,8 @@ def optout_confirm(request, email, code):
 
     return render_template(request, 'optout_confirmed', {
         'action': 'optout',
-        'title': 'Successfully Opted Out',
-        'message': f'The email address {email} has been successfully opted out of all Helios emails.',
+        'title': 'Rifiuto registrato',
+        'message': f'L\'indirizzo email {email} non riceverà più le email di Helios.',
         'email': email
     })
 
@@ -2163,8 +2163,8 @@ def optin_form(request):
     if request.method == "GET":
         return render_template(request, 'optout_form', {
             'action': 'optin',
-            'title': 'Opt Back Into Helios Emails',
-            'description': 'Enter your email address to resume receiving emails from Helios voting system.'
+            'title': 'Riattiva le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per tornare a ricevere le email del sistema di voto Helios.'
         })
     
     # POST: Process opt-in request
@@ -2173,17 +2173,17 @@ def optin_form(request):
     if not email:
         return render_template(request, 'optout_form', {
             'action': 'optin',
-            'title': 'Opt Back Into Helios Emails',
-            'description': 'Enter your email address to resume receiving emails from Helios voting system.',
-            'error': 'Email address is required'
+            'title': 'Riattiva le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per tornare a ricevere le email del sistema di voto Helios.',
+            'error': 'L\'indirizzo email è obbligatorio'
         })
     
     if not validate_email(email):
         return render_template(request, 'optout_form', {
             'action': 'optin',
-            'title': 'Opt Back Into Helios Emails',
-            'description': 'Enter your email address to resume receiving emails from Helios voting system.',
-            'error': 'Invalid email address'
+            'title': 'Riattiva le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per tornare a ricevere le email del sistema di voto Helios.',
+            'error': 'Indirizzo email non valido'
         })
     
     # Check if email is actually opted out
@@ -2221,9 +2221,9 @@ Helios Voting System
     except Exception as e:
         return render_template(request, 'optout_form', {
             'action': 'optin',
-            'title': 'Opt Back Into Helios Emails',
-            'description': 'Enter your email address to resume receiving emails from Helios voting system.',
-            'error': f'Failed to send confirmation email: {str(e)}'
+            'title': 'Riattiva le email di Helios',
+            'description': 'Inserisci il tuo indirizzo email per tornare a ricevere le email del sistema di voto Helios.',
+            'error': f'Invio dell\'email di conferma non riuscito: {str(e)}'
         })
 
 
@@ -2232,8 +2232,8 @@ def optin_success(request):
     """Show opt-in success page"""
     return render_template(request, 'optout_success', {
         'action': 'optin',
-        'title': 'Opt-In Confirmation Sent',
-        'message': 'We have sent you a confirmation email. Please click the link in the email to complete your opt-in request.'
+        'title': 'Conferma della riattivazione inviata',
+        'message': 'Ti abbiamo inviato un\'email di conferma. Clicca il collegamento nell\'email per completare la riattivazione.'
     })
 
 
@@ -2241,7 +2241,7 @@ def optin_success(request):
 def optin_confirm(request, email, code):
     """Confirm opt-in with HMAC verification"""
     if not utils.verify_email_confirmation_code(email, 'optin', code):
-        raise Http404("Invalid confirmation link")
+        raise Http404("Collegamento di conferma non valido")
 
     if request.method == "GET":
         # Check if email is actually opted out before showing the form
@@ -2251,8 +2251,8 @@ def optin_confirm(request, email, code):
         # Show confirmation form
         return render_template(request, 'optout_confirm_form', {
             'action': 'optin',
-            'title': 'Confirm Opt-In',
-            'description': 'Please confirm that you want to resume receiving emails from Helios voting system.',
+            'title': 'Conferma la riattivazione delle email',
+            'description': 'Conferma di voler tornare a ricevere le email del sistema di voto Helios.',
             'email': email
         })
 
@@ -2267,8 +2267,8 @@ def optin_confirm(request, email, code):
 
     return render_template(request, 'optout_confirmed', {
         'action': 'optin',
-        'title': 'Successfully Opted Back In',
-        'message': f'The email address {email} has been successfully opted back in to Helios emails.',
+        'title': 'Riattivazione registrata',
+        'message': f'L\'indirizzo email {email} riceverà di nuovo le email di Helios.',
         'email': email
     })
 

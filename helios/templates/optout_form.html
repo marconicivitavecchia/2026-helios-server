@@ -19,23 +19,23 @@
     <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
     <table class="pretty">
       <tr>
-        <td><label for="email">Email Address:</label></td>
+        <td><label for="email">Indirizzo email:</label></td>
         <td><input type="email" id="email" name="email" required style="width: 300px;" /></td>
       </tr>
     </table>
     <div>
       <label for="">&nbsp;</label>
-      <input type="submit" value="{% if action == 'optout' %}Send Opt-Out Confirmation{% else %}Send Opt-In Confirmation{% endif %}" class="button" />
+      <input type="submit" value="{% if action == 'optout' %}Invia la conferma del rifiuto{% else %}Invia la conferma della riattivazione{% endif %}" class="button" />
     </div>
   </form>
   
   <div style="margin-top: 30px; padding: 15px; background: #f9f9f9; border: 1px solid #ddd;">
-    <p><strong>Next Steps:</strong></p>
-    <p>You will receive a confirmation email with a link to complete your request.</p>
+    <p><strong>Passi successivi:</strong></p>
+    <p>Riceverai un'email di conferma con un collegamento per completare la richiesta.</p>
     {% if action == 'optout' %}
-    <p>Once opted out, you will not receive any emails from Helios until you opt back in.</p>
+    <p>Dopo il rifiuto non riceverai più email da Helios finché non le riattivi.</p>
     {% else %}
-    <p>Once opted back in, you will resume receiving emails from Helios voting system.</p>
+    <p>Dopo la riattivazione riprenderai a ricevere le email dal sistema di voto Helios.</p>
     {% endif %}
   </div>
 {% endblock %}

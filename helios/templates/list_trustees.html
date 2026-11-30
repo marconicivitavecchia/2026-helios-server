@@ -1,33 +1,33 @@
 {% extends "helios/templates/cryptobase.html" %}
 
-{% block title %}Trustees for {{election.name}}{% endblock %}
+{% block title %}Scrutatori di {{election.name}}{% endblock %}
 
 {% block content %}
-  <h3 class="title">{{election.name}} &mdash; Trustees <span style="font-size:0.7em;">[<a href="{% url "election@view" election.uuid %}">back to election</a>]</span></h3>
+  <h3 class="title">{{election.name}} &mdash; Scrutatori <span style="font-size:0.7em;">[<a href="{% url "election@view" election.uuid %}">torna all'elezione</a>]</span></h3>
 
 <p>
-    Trustees are responsible for decrypting the election result.<br />
-    Each trustee generates a keypair and submits the public portion to Helios.<br />
-    When it's time to decrypt, each trustee needs to provide their secret key.
+    Gli scrutatori (trustee) hanno il compito di decifrare il risultato dell'elezione.<br />
+    Ogni scrutatore genera una coppia di chiavi e consegna a Helios la parte pubblica.<br />
+    Al momento della decifrazione, ogni scrutatore deve fornire la propria chiave segreta.
 </p>
 
 {% if not election.frozen_at %}
 
 <p>
-  Helios is automatically your first trustee and will handle its keypair generation and decryption automatically.<br />
-  You may add additional trustees if you want, and you can even remove the Helios trustee.<br />
-  However, we recommend you do this only if you have a solid understanding of the trustee's role.
+  Helios è automaticamente il tuo primo scrutatore e gestisce da solo la generazione delle chiavi e la decifrazione.<br />
+  Se vuoi puoi aggiungere altri scrutatori e puoi anche rimuovere lo scrutatore Helios.<br />
+  Ti consigliamo però di farlo solo se conosci bene il ruolo dello scrutatore.
 </p>
 
 {% if admin_p %}
 <p>
-    [ <a onclick="return(confirm('Adding your own trustee requires a good bit more work to tally the election.\nYou will need to have trustees generate keypairs and safeguard their secret key.\n\nIf you are not sure what that means, we strongly recommend\nclicking Cancel and letting Helios tally the election for you.'));" href="{% url "election@trustees@new" election.uuid %}">add a trustee</a> ]
+    [ <a onclick="return(confirm('Aggiungere un proprio scrutatore richiede molto più lavoro per lo spoglio.\nGli scrutatori dovranno generare le chiavi e custodire la propria chiave segreta.\n\nSe non sei sicuro di cosa significhi, ti consigliamo vivamente\ndi premere Annulla e lasciare che sia Helios a fare lo spoglio.'));" href="{% url "election@trustees@new" election.uuid %}">aggiungi uno scrutatore</a> ]
 </p>
 {% if not election.has_helios_trustee %}
 <div style="margin: 1em 0;">
     <form class="inline-action" method="post" action="{% url "election@trustees@add-helios" election.uuid %}">
     <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
-    <button type="submit" class="link-button">add Helios as a trustee</button>
+    <button type="submit" class="link-button">aggiungi Helios come scrutatore</button>
     </form>
 </div>
 {% endif %}
@@ -42,31 +42,31 @@
 <!-- the action forms sit alongside the heading rather than inside it: a <form> is flow
      content, which an <h5> is not allowed to contain. -->
 <div class="trustee-heading">
-<h5>Trustee #{{forloop.counter}}: {{t.name}}</h5>
+<h5>Scrutatore n. {{forloop.counter}}: {{t.name}}</h5>
 {% if admin_p %}
 {% if t.secret_key %}
-{% if not election.frozen_at %}[<form class="inline-action" method="post" action="{% url "election@trustees@delete" election.uuid %}" onsubmit="return confirm('Are you sure you want to remove Helios as a trustee?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><input type="hidden" name="uuid" value="{{t.uuid}}" /><button type="submit" class="link-button">x</button></form>]{% endif %}
+{% if not election.frozen_at %}[<form class="inline-action" method="post" action="{% url "election@trustees@delete" election.uuid %}" onsubmit="return confirm('Vuoi davvero rimuovere Helios come scrutatore?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><input type="hidden" name="uuid" value="{{t.uuid}}" /><button type="submit" class="link-button">x</button></form>]{% endif %}
 {% else %}
 ({{t.email}})
-{% if not election.frozen_at %}[<form class="inline-action" method="post" action="{% url "election@trustees@delete" election.uuid %}" onsubmit="return confirm('Are you sure you want to remove this Trustee?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><input type="hidden" name="uuid" value="{{t.uuid}}" /><button type="submit" class="link-button">x</button></form>]{% endif %}
-[<form class="inline-action" method="post" action="{% url "election@trustee@send-url" election.uuid t.uuid %}" onsubmit="return confirm('Are you sure you want to send this trustee his/her admin URL?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><button type="submit" class="link-button">send login</button></form>]
+{% if not election.frozen_at %}[<form class="inline-action" method="post" action="{% url "election@trustees@delete" election.uuid %}" onsubmit="return confirm('Vuoi davvero rimuovere questo scrutatore?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><input type="hidden" name="uuid" value="{{t.uuid}}" /><button type="submit" class="link-button">x</button></form>]{% endif %}
+[<form class="inline-action" method="post" action="{% url "election@trustee@send-url" election.uuid t.uuid %}" onsubmit="return confirm('Vuoi davvero inviare a questo scrutatore il suo indirizzo di accesso?');"><input type="hidden" name="csrf_token" value="{{csrf_token}}" /><button type="submit" class="link-button">invia l'accesso</button></form>]
 {% endif %}
 {% endif %}
 </div>
 
 <p>
 {% if t.public_key_hash %}
-  Public Key Fingerprint: <tt style="font-size:1.5em;">{{t.public_key_hash}}</tt>
+  Impronta della chiave pubblica: <tt style="font-size:1.5em;">{{t.public_key_hash}}</tt>
 {% else %}
-No public key uploaded yet.
+Nessuna chiave pubblica caricata per ora.
 {% endif %}
 </p>
 
 {% if election.encrypted_tally %}
 {% if t.decryption_factors %}
-<b>tally recorded for this trustee.</b>
+<b>parte di spoglio registrata per questo scrutatore.</b>
 {% else %}
-<em>waiting for this trustee's tally</em>
+<em>in attesa della parte di spoglio di questo scrutatore</em>
 {% endif %}
 {% endif %}
 </li>

@@ -1,83 +1,83 @@
 {% extends TEMPLATE_BASE %}
-{% block title %}User Search{% endblock %}
+{% block title %}Ricerca utenti{% endblock %}
 
 {% block content %}
-<h1>User Search</h1>
+<h1>Ricerca utenti</h1>
 
 <p>
 <form method="get" action="{% url "stats@user-search" %}">
-<b>Search for user</b>: <input type="text" name="q" value="{{q}}" placeholder="Name or user ID"/>
-<input class="small button" type="submit" value="search" /> <a class="small button" href="?">clear search</a>
+<b>Cerca un utente</b>: <input type="text" name="q" value="{{q}}" placeholder="Nome o ID utente"/>
+<input class="small button" type="submit" value="cerca" /> <a class="small button" href="?">annulla la ricerca</a>
 </form>
 </p>
 
 {% if q %}
   {% if users_with_elections %}
-    <p><b>Found {{users_with_elections|length}} user(s)</b></p>
+    <p><b>Trovati {{users_with_elections|length}} utenti</b></p>
 
     {% for item in users_with_elections %}
     <div style="margin-bottom: 2em; padding: 1em; border: 1px solid #ccc;">
       <h2>{{item.user.pretty_name}}</h2>
       <p>
-        <b>User ID:</b> {{item.user.user_id}}<br/>
-        <b>User Type:</b> {{item.user.user_type}}<br/>
-        <b>Site Admin:</b> {% if item.user.admin_p %}Yes{% else %}No{% endif %}
+        <b>ID utente:</b> {{item.user.user_id}}<br/>
+        <b>Tipo di utente:</b> {{item.user.user_type}}<br/>
+        <b>Amministratore del sito:</b> {% if item.user.admin_p %}Sì{% else %}No{% endif %}
       </p>
 
-      <h3>Elections as Administrator ({{item.elections_as_admin|length}})</h3>
+      <h3>Elezioni come amministratore ({{item.elections_as_admin|length}})</h3>
       {% if item.elections_as_admin %}
         <ul>
         {% for election in item.elections_as_admin %}
           <li>
             <a href="{% url "election@view" election.uuid %}">{{election.name}}</a>
-            ({{election.num_voters}} voters / {{election.num_cast_votes}} cast votes)
-            {% if election.frozen_at %}[frozen]{% endif %}
-            {% if election.archived_at %}[archived]{% endif %}
+            ({{election.num_voters}} votanti / {{election.num_cast_votes}} voti espressi)
+            {% if election.frozen_at %}[congelata]{% endif %}
+            {% if election.archived_at %}[archiviata]{% endif %}
           </li>
         {% endfor %}
         </ul>
       {% else %}
-        <p><i>None</i></p>
+        <p><i>Nessuna</i></p>
       {% endif %}
 
-      <h3>Elections as Voter ({{item.elections_as_voter|length}})</h3>
+      <h3>Elezioni come votante ({{item.elections_as_voter|length}})</h3>
       {% if item.elections_as_voter %}
         <ul>
         {% for election in item.elections_as_voter %}
           <li>
             <a href="{% url "election@view" election.uuid %}">{{election.name}}</a>
-            ({{election.num_voters}} voters / {{election.num_cast_votes}} cast votes)
-            {% if election.frozen_at %}[frozen]{% endif %}
-            {% if election.archived_at %}[archived]{% endif %}
+            ({{election.num_voters}} votanti / {{election.num_cast_votes}} voti espressi)
+            {% if election.frozen_at %}[congelata]{% endif %}
+            {% if election.archived_at %}[archiviata]{% endif %}
           </li>
         {% endfor %}
         </ul>
       {% else %}
-        <p><i>None</i></p>
+        <p><i>Nessuna</i></p>
       {% endif %}
 
-      <h3>Elections as Trustee ({{item.elections_as_trustee|length}})</h3>
+      <h3>Elezioni come scrutatore ({{item.elections_as_trustee|length}})</h3>
       {% if item.elections_as_trustee %}
         <ul>
         {% for election in item.elections_as_trustee %}
           <li>
             <a href="{% url "election@view" election.uuid %}">{{election.name}}</a>
-            ({{election.num_voters}} voters / {{election.num_cast_votes}} cast votes)
-            {% if election.frozen_at %}[frozen]{% endif %}
-            {% if election.archived_at %}[archived]{% endif %}
+            ({{election.num_voters}} votanti / {{election.num_cast_votes}} voti espressi)
+            {% if election.frozen_at %}[congelata]{% endif %}
+            {% if election.archived_at %}[archiviata]{% endif %}
           </li>
         {% endfor %}
         </ul>
       {% else %}
-        <p><i>None</i></p>
+        <p><i>Nessuna</i></p>
       {% endif %}
     </div>
     {% endfor %}
   {% else %}
-    <p><i>No users found matching "{{q}}"</i></p>
+    <p><i>Nessun utente corrisponde a "{{q}}"</i></p>
   {% endif %}
 {% else %}
-  <p><i>Enter a search term to find users</i></p>
+  <p><i>Inserisci un termine per cercare gli utenti</i></p>
 {% endif %}
 
 {% endblock %}

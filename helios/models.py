@@ -399,7 +399,7 @@ class Election(HeliosModel):
   @property
   def pretty_eligibility(self):
     if not self.eligibility:
-      return "Anyone can vote."
+      return "Chiunque può votare."
     else:
       items = []
 
@@ -408,7 +408,7 @@ class Election(HeliosModel):
           for one_constraint in constraint['constraint']:
             items.append((AUTH_SYSTEMS[constraint['auth_system']].pretty_eligibility(one_constraint),))
         else:
-          items.append((" any %s user" % constraint['auth_system'],))
+          items.append((" qualsiasi utente %s" % constraint['auth_system'],))
 
       return format_html("<ul>{}</ul>", format_html_join("", "<li>{}</li>", items))
 
@@ -448,27 +448,27 @@ class Election(HeliosModel):
     if self.questions is None or len(self.questions) == 0:
       issues.append(
         {'type': 'questions',
-         'action': "add questions to the ballot"}
+         'action': "aggiungere le domande alla scheda"}
         )
 
     trustees = Trustee.get_by_election(self)
     if len(trustees) == 0:
       issues.append({
           'type': 'trustees',
-          'action': "add at least one trustee"
+          'action': "aggiungere almeno uno scrutatore"
           })
 
     for t in trustees:
       if t.public_key is None:
         issues.append({
             'type': 'trustee keypairs',
-            'action': 'have trustee %s generate a keypair' % t.name
+            'action': 'far generare le chiavi allo scrutatore %s' % t.name
             })
 
     if self.voter_set.count() == 0 and not self.openreg:
       issues.append({
           "type" : "voters",
-          "action" : 'enter your voter list (or open registration to the public)'
+          "action" : 'inserire l\'elenco dei votanti (oppure aprire l\'iscrizione a tutti)'
           })
 
     return issues
@@ -486,7 +486,7 @@ class Election(HeliosModel):
       cutoff_date = datetime.datetime.utcnow() - datetime.timedelta(weeks=settings.HELIOS_VOTER_EMAIL_CUTOFF_WEEKS)
       if self.tallying_finished_at < cutoff_date:
         weeks = settings.HELIOS_VOTER_EMAIL_CUTOFF_WEEKS
-        return (False, f"Election was tallied more than {weeks} week{'s' if weeks != 1 else ''} ago")
+        return (False, f"Lo spoglio dell'elezione è stato fatto più di {weeks} {'settimane' if weeks != 1 else 'settimana'} fa")
 
     # Add more reasons here in the future
 
@@ -501,10 +501,10 @@ class Election(HeliosModel):
     as changing voters after vote counting would compromise election integrity.
     """
     if self.encrypted_tally:
-      return (False, "Election has been tallied")
+      return (False, "Lo spoglio dell'elezione è già stato fatto")
 
     if self.tallying_started_at:
-      return (False, "Tallying has started")
+      return (False, "Lo spoglio è iniziato")
 
     return (True, None)
 
@@ -868,7 +868,7 @@ class VoterFile(models.Model):
       voter_id = voter_fields[1].strip()
 
       if not voter_type in AUTH_SYSTEMS:
-        raise Exception("invalid voter type '%s' for voter id '%s', available voter types are %s" % (voter_type, voter_id, ",".join(AUTH_SYSTEMS.keys())))
+        raise Exception("tipo di votante '%s' non valido per l'ID di votante '%s': i tipi disponibili sono %s" % (voter_type, voter_id, ",".join(AUTH_SYSTEMS.keys())))
 
       # default to having email be the same as voter_id
       voter_email = voter_id
@@ -876,7 +876,7 @@ class VoterFile(models.Model):
         # but if it's supplied, it will be the 3rd field.
         voter_email = voter_fields[2].strip()
       if voter_type == "password" and not validate_email(voter_email):
-        raise Exception("invalid voter email '%s' for voter id '%s'" % (voter_email, voter_id))
+        raise Exception("indirizzo email '%s' non valido per l'ID di votante '%s'" % (voter_email, voter_id))
 
       # same thing for voter display name.
       voter_name = voter_email
@@ -1007,7 +1007,7 @@ class Voter(HeliosModel):
     # Check if user email is opted out
     user_email = user.user_id if user else None
     if user_email and EmailOptOut.is_opted_out(user_email):
-        raise ValueError(f"Cannot register user {user_email} - email has opted out of Helios emails")
+        raise ValueError(f"Non si può registrare l'utente {user_email}: l'indirizzo ha rifiutato le email di Helios")
 
     voter_uuid = str(uuid.uuid4())
     voter = Voter(uuid= voter_uuid, user = user, election = election)

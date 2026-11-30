@@ -1,42 +1,42 @@
 {% extends TEMPLATE_BASE %}
 
-{% block title %}Compute Encryted Tally for {{election.name}}{% endblock %}
+{% block title %}Calcola lo spoglio cifrato di {{election.name}}{% endblock %}
 
 {% block content %}
-  <h2 class="title">Compute Tally for Election: {{election.name}}</h2>
+  <h2 class="title">Calcola lo spoglio dell'elezione: {{election.name}}</h2>
 
 <div id="instructions">
 {% if num_pending_votes > 0 %}
 <p>
-    <b>{{ num_pending_votes }} vote{{ num_pending_votes|pluralize }} still being processed.</b>
+    <b>{{ num_pending_votes }} {{ num_pending_votes|pluralize:"voto è ancora in elaborazione,voti sono ancora in elaborazione" }}.</b>
 </p>
 <p>
-    All votes must be verified before computing the tally. Please wait and try again shortly.
-    If this persists, contact <a href="mailto:{{settings.HELP_EMAIL_ADDRESS}}">{{settings.HELP_EMAIL_ADDRESS}}</a>.
+    Tutti i voti devono essere verificati prima di calcolare lo spoglio. Attendi e riprova fra poco.
+    Se il problema persiste, scrivi a <a href="mailto:{{settings.HELP_EMAIL_ADDRESS}}">{{settings.HELP_EMAIL_ADDRESS}}</a>.
 </p>
 <p>
-    <a href="{% url "election@compute-tally" election.uuid %}">Refresh this page</a> |
-    <a href="{% url "election@view" election.uuid %}">back to election</a>
+    <a href="{% url "election@compute-tally" election.uuid %}">Ricarica la pagina</a> |
+    <a href="{% url "election@view" election.uuid %}">torna all'elezione</a>
 </p>
 {% elif election.num_cast_votes %}
 <p>
-    You are about to compute the encrypted tally for election <b>{{election.name}}</b>.
+    Stai per calcolare lo spoglio cifrato dell'elezione <b>{{election.name}}</b>.
 </p>
 
 <p>
-    Once you do this, voters will no longer be able to cast a ballot.
+    Dopo questa operazione i votanti non potranno più votare.
 </p>
 
-<form method="post" action="" onsubmit="alert('ok, tally has begun')" class="pretty">
+<form method="post" action="" onsubmit="alert('Ok, lo spoglio è iniziato')" class="pretty">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
 
-<input class="button" type="submit" value="compute encrypted tally!" />
-<button class="button" onclick="document.location='{% url "election@view" election.uuid %}'; return false;">never mind</button>
+<input class="button" type="submit" value="calcola lo spoglio cifrato!" />
+<button class="button" onclick="document.location='{% url "election@view" election.uuid %}'; return false;">lascia perdere</button>
 </form>
 {% else %}
 <p>
-No votes have been cast in this election. At least one vote must be cast before you compute the tally.<br /><br />
-<a href="{% url "election@view" election.uuid %}">back to election</a>
+In questa elezione non è stato espresso nessun voto. Serve almeno un voto prima di calcolare lo spoglio.<br /><br />
+<a href="{% url "election@view" election.uuid %}">torna all'elezione</a>
 </p>
 {% endif %}
 </div>

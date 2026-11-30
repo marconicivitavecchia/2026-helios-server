@@ -1,41 +1,41 @@
 {% extends TEMPLATE_BASE %}
 
 {% block content %}
-  <h2 class="title">{{election.name}} &mdash; Freeze Ballot</h2>
+  <h2 class="title">{{election.name}} &mdash; Congela la scheda</h2>
 <p>
-Once an election is frozen, the questions, options, and trustees can no longer be modified.<br />
+Una volta congelata l'elezione, le domande, le opzioni e gli scrutatori non si possono più modificare.<br />
 </p>
 
 <p>
 {% if election.openreg %}
-Registration for your election is currently <b>open</b>, which means anyone can vote, even after you freeze the ballot.
+L'iscrizione alla tua elezione è attualmente <b>aperta</b>: chiunque può votare, anche dopo il congelamento della scheda.
 {% else %}
-Registration for your election is currently <b>closed</b>, which means only the voters you designate will be able to cast a ballot. As the administrator, you will still be able to modify that voter list as the election progresses.
+L'iscrizione alla tua elezione è attualmente <b>chiusa</b>: potranno votare solo i votanti da te indicati. Come amministratore potrai comunque modificare l'elenco dei votanti mentre l'elezione procede.
 {% endif %}
 </p>    
 
 {% if helios.VOTERS_EMAIL %}
 <p>
-You must freeze the ballot before you can contact voters.
+Devi congelare la scheda prima di poter scrivere ai votanti.
 </p>
 {% endif %}
 
 {% if issues_p %}
 <p>
-    Before you can freeze the election, you will need to:
+    Prima di poter congelare l'elezione devi:
     <ul>
         {% for issue in issues %}
         <li>{{issue.action}}</li>
         {% endfor %}
     </ul>
-    <a href="{% url "election@view" election.uuid %}">go back to the election</a>
+    <a href="{% url "election@view" election.uuid %}">torna all'elezione</a>
 </p>
 {% else %}
 <form method="post" action="">
 <input type="hidden" name="csrf_token" value="{{csrf_token}}" />
     
-<input class="button" type="submit" value="Freeze the ballot" />
-<button class="button" onclick="document.location='{% url "election@view" election.uuid %}'; return false;">do NOT freeze yet</button>
+<input class="button" type="submit" value="Congela la scheda" />
+<button class="button" onclick="document.location='{% url "election@view" election.uuid %}'; return false;">NON congelare ancora</button>
 </form>
 {% endif %}
 

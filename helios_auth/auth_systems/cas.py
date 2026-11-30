@@ -247,7 +247,7 @@ def eligibility_category_id(constraint):
   return constraint['year']
 
 def pretty_eligibility(constraint):
-  return "Members of the Class of %s" % constraint['year']
+  return "Membri della classe %s" % constraint['year']
 
 
 #

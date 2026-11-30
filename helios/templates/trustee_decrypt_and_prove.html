@@ -104,7 +104,7 @@ function submit_result() {
         if (result != "FAILURE") {
           $('#done_div').show();
         } else {
-          alert('verification failed, you probably used the wrong key.');
+          alert('Verifica fallita: probabilmente hai usato la chiave sbagliata.');
           reset();
         }
       },
@@ -131,75 +131,75 @@ function reset() {
 }
 
 </script>
-  <h2 class="title">Trustee {{trustee.name}} &mdash; Decrypt Result for {{election.name}}</h2>
+  <h2 class="title">Scrutatore {{trustee.name}} &mdash; Decifrazione dei risultati di {{election.name}}</h2>
 
 <p>
-    <b>Trustee:</b> <tt>{{trustee.email}}</tt><br />
-    <b>Public Key Fingerprint:</b> <tt>{{trustee.public_key_hash}}</tt><br />
-    <b>Encrypted Tally Fingerprint:</b> <tt>{{election.encrypted_tally_hash}}</tt>
+    <b>Scrutatore:</b> <tt>{{trustee.email}}</tt><br />
+    <b>Impronta della chiave pubblica:</b> <tt>{{trustee.public_key_hash}}</tt><br />
+    <b>Impronta dello spoglio cifrato:</b> <tt>{{election.encrypted_tally_hash}}</tt>
 </p>
 
     <p>
-      The encrypted tally for your election has been computed.<br />
-      Now it's time to compute and submit your partial decryption.
+      Lo spoglio cifrato della tua elezione è stato calcolato.<br />
+      Ora è il momento di calcolare e inviare la tua decifrazione parziale.
     </p>
 
     <p>
-      This process is performed in two steps.<br /><br />
-      <u>First</u>, your secret key is used to decrypt the tally <em>inside</em> your browser, without connecting to the network.<br />
-      You can choose to take your browser "offline" for this step, if you'd like.<br /><br />
-      <u>Second</u>, once your decryption factors have been computed, your browser will need to be "online" to submit them to the server.<br />
-      If you'd like, you can compute your decryption factors, copy them to your clipboard, restart your browser, and<br />
-      skip to the second step so that your browser is never online when you enter your secret key.
+      La procedura si svolge in due passaggi.<br /><br />
+      <u>Primo</u>: la tua chiave segreta serve a decifrare lo spoglio <em>dentro</em> il tuo browser, senza collegarsi alla rete.<br />
+      Se vuoi, per questo passaggio puoi scollegare il browser dalla rete.<br /><br />
+      <u>Secondo</u>: una volta calcolati i fattori di decifrazione, il browser deve essere collegato alla rete per inviarli al server.<br />
+      Se vuoi, puoi calcolare i fattori, copiarli negli appunti, riavviare il browser e<br />
+      passare direttamente al secondo passaggio, così il browser non è mai in rete quando inserisci la chiave segreta.
     </p>
     
   <div id="sk_section" style="display:none;">
 
       <form onsubmit="return false;">
-          <h3>FIRST STEP: enter your secret key</h3>
+          <h3>PRIMO PASSAGGIO: inserisci la tua chiave segreta</h3>
           <textarea id="sk_textarea" cols="60" rows="5" style="height: 25em;"></textarea>
       </form>
       <p id="tally_section">
-          <button class="button" onclick="do_tally();">Generate partial decryption</button>
+          <button class="button" onclick="do_tally();">Genera la decifrazione parziale</button>
       </p>
 
       <p id="skip_to_second_step_instructions">
-        <a href="javascript:skip_to_second_step();">skip to the second step</a><br />
-        (you need to have already computed your decryption factors.)
+        <a href="javascript:skip_to_second_step();">passa al secondo passaggio</a><br />
+        (devi aver già calcolato i tuoi fattori di decifrazione.)
       </p>
   </div>
   
   <div id="waiting_div">
-      Generating partial decryption factors and proofs...<br />
+      Generazione dei fattori di decifrazione parziale e delle prove...<br />
       <img src="/static/helios/loading.gif" />
   </div>
 
   <div id="waiting_submit_div">
-      Submitting and checking your decryption factors and proofs...<br />
+      Invio e controllo dei fattori di decifrazione e delle prove...<br />
       <img src="/static/helios/loading.gif" />
   </div>
   
   <div id="result_div">
-      <h3>SECOND STEP: upload your partial decryption</h3>
+      <h3>SECONDO PASSAGGIO: carica la tua decifrazione parziale</h3>
       <p id="first-step-success" style="display: none;">
-          Your partial decryption factors and proofs have been generated below.<br />
-          Your secret key has been cleared from memory.<br />
-          When you're ready, you can submit this result to the server.
+          I fattori di decifrazione parziale e le prove sono stati generati qui sotto.<br />
+          La tua chiave segreta è stata cancellata dalla memoria.<br />
+          Quando sei pronto, puoi inviare questo risultato al server.
       </p>
-      Your partial decryption:<br />
+      La tua decifrazione parziale:<br />
       <p>
           <textarea id="result_textarea" cols="60" rows="5" wrap="soft" style="height: 25em;"></textarea>
-          <button class="button" onclick="submit_result();">Upload decryption factors to server</button>
+          <button class="button" onclick="submit_result();">Invia i fattori di decifrazione al server</button>
       </p>
-      <p><a href="javascript:reset()">reset and restart decryption process</a></p>
+      <p><a href="javascript:reset()">azzera e ricomincia la decifrazione</a></p>
   </div>
   
   <div id="done_div">
-      Done! <a href="{% url "election@view" election.uuid %}">Back to election</a>
+      Fatto! <a href="{% url "election@view" election.uuid %}">Torna all'elezione</a>
   </div>
   
   <div id="error_div">
-      Error: your secret key was likely incorrect.
+      Errore: probabilmente la tua chiave segreta non era corretta.
   </div>
 
   <div id="applet_div">

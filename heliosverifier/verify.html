@@ -1,8 +1,8 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="it" lang="it">
 <head>
   <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8" /> 
-  <title>Helios Voting System -- Verifier</title>
+  <title>Sistema di voto Helios -- Verificatore</title>
   <link rel="stylesheet" type="text/css" href="css/booth.css" />
   <link rel="stylesheet" type="text/css" href="css/forms.css" />
   <script language="javascript" src="js/jscrypto/jsbn.js"></script>
@@ -33,7 +33,7 @@ $(document).ready(function() {
        $('#verifier_loading').hide();
        $('#verifier').show();
     }, function() {
-       alert('sorry, in-browser verification requires Java Support at this time.');
+       alert('Spiacenti: al momento la verifica nel browser richiede il supporto di Java.');
     });
 });    
 
@@ -41,7 +41,7 @@ function result_append(str) {
     $('#results').append(str).append("<br />");
 }
 
-function pretty_result(result) {return result? "VERIFIED" : "FAIL";}
+function pretty_result(result) {return result? "VERIFICATO" : "ERRORE";}
 
 function load_ballots(election_url, ballot_list, ballots, final_callback) {
     // the ballots array is the place where we build up the list of ballots
@@ -52,16 +52,16 @@ function load_ballots(election_url, ballot_list, ballots, final_callback) {
         return;
     }
     
-    result_append("loading ballot for voter #" + (ballots.length + 1));
+    result_append("caricamento della scheda del votante n. " + (ballots.length + 1));
         
     // get the next ballot
     $.get(election_url + "/ballots/" + ballot_list[ballots.length].uuid + '/last', function(result) {
         var new_ballot = jQuery.secureEvalJSON(result);
         ballots.push(new_ballot);
         if (new_ballot.vote == null)
-          result_append("no ballot for this voter #" + ballots.length);
+          result_append("nessuna scheda per il votante n. " + ballots.length);
         else
-          result_append("FOUND a ballot for voter #" + ballots.length);
+          result_append("TROVATA una scheda per il votante n. " + ballots.length);
         load_ballots(election_url, ballot_list, ballots, final_callback);
     });
 }
@@ -90,8 +90,8 @@ function load_ballot_list(election_url, ballot_list, after, final_callback) {
 
 function load_election_and_ballots(election_url) {
         
-    result_append("<h3>Election</h3>");
-    result_append("loading election...");
+    result_append("<h3>Elezione</h3>");
+    result_append("caricamento dell'elezione...");
 
     var overall_result = true;
     
@@ -99,14 +99,14 @@ function load_election_and_ballots(election_url) {
     $.get(election_url, function(raw_json) {
         try {
             election = HELIOS.Election.fromJSONString(raw_json);
-            result_append("loaded election: " + election.name);
-            result_append("election fingerprint: " + election.get_hash());
+            result_append("elezione caricata: " + election.name);
+            result_append("impronta dell'elezione: " + election.get_hash());
 
             var tally = [];
 
             $(election.questions).each(function(qnum, q) {
                 if (q.tally_type != "homomorphic") {
-                  result_append("PROBLEM: this election is not a straight-forward homomorphic-tally election. As a result, Helios cannot currently verify it.");
+                  result_append("PROBLEMA: questa elezione non usa uno spoglio omomorfico semplice, quindi Helios al momento non può verificarla.");
                   return;
                 }
 
@@ -115,16 +115,16 @@ function load_election_and_ballots(election_url) {
                 });
             });
 
-            result_append("loading list of voters...");
+            result_append("caricamento dell'elenco dei votanti...");
             
             // load voter list
             load_ballot_list(election_url, [], null, function(ballot_list) {
-                result_append("loaded voter list, now loading ballots for each..");
+                result_append("elenco dei votanti caricato, ora carico le schede di ciascuno..");
 
                 // load all ballots
                 load_ballots(election_url, ballot_list, [], function(ballots) {
                     result_append("");
-                    result_append("<h3>Ballots</h3>");
+                    result_append("<h3>Schede</h3>");
                     // now load each ballot
                     $(ballots).each(function(i, cast_vote){
 
@@ -132,9 +132,9 @@ function load_election_and_ballots(election_url) {
                           return;
 
                         var vote = HELIOS.EncryptedVote.fromJSONObject(cast_vote.vote, election);
-                        result_append("Voter #" + (i+1));
+                        result_append("Votante n. " + (i+1));
                         result_append("-- UUID: " + cast_vote.voter_uuid);
-                        result_append("-- Ballot Tracking Number: " + vote.get_hash());
+                        result_append("-- Codice di tracciamento della scheda: " + vote.get_hash());
 
                         vote.verifyProofs(election.public_key, function(answer_num, choice_num, result, choice) {
                             overall_result = overall_result && result;
@@ -142,9 +142,9 @@ function load_election_and_ballots(election_url) {
                                 // keep track of tally
                                 tally[answer_num][choice_num] = choice.multiply(tally[answer_num][choice_num]);
 
-                                result_append("Question #" + (answer_num+1) + ", Option #" + (choice_num+1) + " -- " + pretty_result(result));
+                                result_append("Domanda n. " + (answer_num+1) + ", opzione n. " + (choice_num+1) + " -- " + pretty_result(result));
                             } else {
-                                result_append("Question #" + (answer_num+1) + " OVERALL -- " + pretty_result(result));
+                                result_append("Domanda n. " + (answer_num+1) + " COMPLESSIVO -- " + pretty_result(result));
                             }
                         });
 
@@ -165,16 +165,16 @@ function load_election_and_ballots(election_url) {
                            // the public key that we'll check
                            var combined_key = 1;
 
-                           result_append("<h3>Trustees</h3>");
+                           result_append("<h3>Scrutatori</h3>");
                            // verify the keys
                            $(trustees).each(function(i, trustee) {
-                              result_append("Trustee #" + (i+1) + ": " + trustee.email);
+                              result_append("Scrutatore n. " + (i+1) + ": " + trustee.email);
                               if (trustee.public_key.verifyKnowledgeOfSecretKey(trustee.pok, ElGamal.fiatshamir_dlog_challenge_generator)) {
-                                  result_append("-- PK " + trustee.public_key_hash + " -- VERIFIED.");
+                                  result_append("-- PK " + trustee.public_key_hash + " -- VERIFICATA.");
 
                                   // FIXME check the public key hash
                               } else {
-                                  result_append("==== ERROR for PK of trustee " + trustee.email);
+                                  result_append("==== ERRORE nella chiave pubblica dello scrutatore " + trustee.email);
                                   overall_result = false;
                               }
 
@@ -185,21 +185,21 @@ function load_election_and_ballots(election_url) {
 
                            // verify the combination of the keys into the final public key
                            if (combined_key.equals(election.public_key)) {
-                               result_append("election public key CORRECTLY FORMED");
+                               result_append("chiave pubblica dell'elezione FORMATA CORRETTAMENTE");
                            } else {
-                               result_append("==== ERROR, election public key doesn't match");
+                               result_append("==== ERRORE: la chiave pubblica dell'elezione non corrisponde");
                                overall_result = false;
                            }
 
-                           result_append("<h3>Tally</h3>");
+                           result_append("<h3>Spoglio</h3>");
 
                            $(tally).each(function(q_num, q) {
-                               result_append("Question #" + (q_num+1) + ": " + election.questions[q_num].short_name);
+                               result_append("Domanda n. " + (q_num+1) + ": " + election.questions[q_num].short_name);
                                $(q).each(function(a_num, a) {
                                    var plaintext = new ElGamal.Plaintext(election.public_key.g.modPow(BigInt.fromInt(results[q_num][a_num]), election.public_key.p), election.public_key);
 
                                    var check = true;
-                                   result_append("Answer #" + (a_num + 1) + ": " + election.questions[q_num].answers[a_num] + " - COUNT = " + results[q_num][a_num]);
+                                   result_append("Risposta n. " + (a_num + 1) + ": " + election.questions[q_num].answers[a_num] + " - CONTEGGIO = " + results[q_num][a_num]);
 
                                    var decryption_factors = [];
 
@@ -207,9 +207,9 @@ function load_election_and_ballots(election_url) {
                                    $(trustees).each(function(t_num, trustee) {
                                        if (trustee.public_key.verifyDecryptionFactor(a, trustee.decryption_factors[q_num][a_num],
                                                        trustee.decryption_proofs[q_num][a_num], ElGamal.fiatshamir_challenge_generator)) {
-                                           result_append("-- Trustee " + trustee.email + ": decryption factor verifies");
+                                           result_append("-- Scrutatore " + trustee.email + ": fattore di decifrazione verificato");
                                        } else {
-                                           result_append("==== ERROR with Trustee " + trustee.email + ": decryption factor does not verify");
+                                           result_append("==== ERRORE con lo scrutatore " + trustee.email + ": fattore di decifrazione non valido");
                                            check= false;
                                            overall_result = false;
                                        }
@@ -231,12 +231,12 @@ function load_election_and_ballots(election_url) {
 
                            });
 
-                           result_append("<h3>FINAL RESULT</h3>");
+                           result_append("<h3>RISULTATO FINALE</h3>");
 
                            if (overall_result) {
-                             result_append("ELECTION FULLY VERIFIED -- SUCCESS!");
+                             result_append("ELEZIONE VERIFICATA COMPLETAMENTE -- SUCCESSO!");
                            } else {
-                             result_append("VERIFICATION FAILED");
+                             result_append("VERIFICA FALLITA");
                            }
                         });
                     });
@@ -244,10 +244,10 @@ function load_election_and_ballots(election_url) {
 
             });
     } catch (error) {
-        result_append("<p>It appears that you are trying to verify a private election.</p>");
-        result_append('<p>You can log in as a valid voter or log in as the election admin.</p>');
-        result_append('<a class="btn" href="' + election_url + '">Log in as a valid voter </a>');
-        result_append('<a class="btn" href="/auth/?return_url=/verifier/verify.html?election_url=' + election_url + '">Log in as the election admin</a>');
+        result_append("<p>Sembra che tu stia cercando di verificare un'elezione privata.</p>");
+        result_append('<p>Puoi accedere come votante o come amministratore dell\'elezione.</p>');
+        result_append('<a class="btn" href="' + election_url + '">Accedi come votante </a>');
+        result_append('<a class="btn" href="/auth/?return_url=/verifier/verify.html?election_url=' + election_url + '">Accedi come amministratore dell\'elezione</a>');
     }
     });
         
@@ -262,19 +262,19 @@ $(document).ready(function() {
 <body>
 <div id="wrapper">
 <div id="banner">
-    Helios Election Verifier
+    Verificatore di elezioni Helios
 </div>
 <div id="content">
 
 <div id="verifier_loading">
-loading verifier ...
+caricamento del verificatore ...
 </div>
 
 <div id="verifier" align="center" style="display:none;">
-Enter the Election URL:
+Indirizzo dell'elezione:
 <form onsubmit="try{load_election_and_ballots(this.election_url.value);} catch (e) {} return false;">
     <input type="text" size="50" name="election_url" id="election_url" /><br />
-    <input type="submit" value="start verification" />
+    <input type="submit" value="avvia la verifica" />
 </form>
 </div>
 

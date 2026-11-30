@@ -1,18 +1,18 @@
 
-<h3>Your audited ballot</h3>
+<h3>La tua scheda sottoposta a verifica</h3>
 
 <p>
-<b><u>IMPORTANT</u></b>: this ballot, now that it has been audited, <em>will not be tallied</em>.<br />
-To cast a ballot, you must click the "Back to Voting" button below, re-encrypt it, and choose "cast" instead of "audit."
+<b><u>IMPORTANTE</u></b>: ora che questa scheda è stata verificata, <em>non verrà conteggiata</em>.<br />
+Per votare devi premere il pulsante «Torna al voto» qui sotto, cifrare di nuovo la scheda e scegliere «vota» invece di «verifica».
 </p>
 
 <p>
-<b>Why?</b> Helios prevents you from auditing and casting the same ballot to provide you with some protection against coercion.
+<b>Perché?</b> Helios non permette di verificare e votare con la stessa scheda, per offrirti una protezione contro le costrizioni.
 </p>
 
 <p>
-<b>Now what?</b> <a onclick="$('#audit_trail').select(); return false;" href="#">Select your ballot audit info</a>, copy it to your clipboard, then use the <a target="_blank" href="single-ballot-verify.html?election_url={$T.election_url}">ballot verifier</a> to verify it.<br />
-Once you're satisfied, click the "back to voting" button to re-encrypt and cast your ballot.
+<b>E ora?</b> <a onclick="$('#audit_trail').select(); return false;" href="#">Seleziona i dati di verifica della scheda</a>, copiali negli appunti e usa il <a target="_blank" href="single-ballot-verify.html?election_url={$T.election_url}">verificatore di schede</a> per controllarli.<br />
+Quando sei soddisfatto, premi «torna al voto» per cifrare di nuovo e votare.
 </p>
 
 <form action="#">
@@ -20,14 +20,14 @@ Once you're satisfied, click the "back to voting" button to re-encrypt and cast 
 {$T.audit_trail}
 </textarea>
 <br /><br />
-Before going back to voting,<br />
-you can post this audited ballot to the Helios tracking center so that others might double-check the verification of this ballot.
+Prima di tornare al voto,<br />
+puoi pubblicare questa scheda verificata nel registro di Helios, così che altri possano ricontrollarla.
 <br /><br />
-<b>Even if you post your audited ballot, you must go back to voting and choose "cast" if you want your vote to count.</b>
+<b>Anche se pubblichi la scheda verificata, devi tornare al voto e scegliere «vota» perché il tuo voto venga conteggiato.</b>
 <br /><br />
-<button onclick="BOOTH.reset_ciphertexts();BOOTH.seal_ballot(); return false;" class="pretty">back to voting</button>
+<button onclick="BOOTH.reset_ciphertexts();BOOTH.seal_ballot(); return false;" class="pretty">torna al voto</button>
 &nbsp; &nbsp;&nbsp;
-<button onclick="$(this).attr('disabled', 'disabled');BOOTH.post_audited_ballot(); return false;" id="post_audited_ballot_button" class="pretty" style="font-size:0.8em;">post audited ballot to tracking center</button>
+<button onclick="$(this).attr('disabled', 'disabled');BOOTH.post_audited_ballot(); return false;" id="post_audited_ballot_button" class="pretty" style="font-size:0.8em;">pubblica la scheda verificata nel registro</button>
 
 </form>
 

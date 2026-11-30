@@ -2,13 +2,13 @@
 
 {% block content %}
 
-  <h2 class="title">Election {{election.name}} Already Tallied</h2>
+  <h2 class="title">Elezione {{election.name}}: spoglio già effettuato</h2>
 
   <p>
-      This election has already been tallied (or at least the tally has begun), so you can no longer cast a vote.
+      Lo spoglio di questa elezione è già stato effettuato (o almeno è iniziato): non è più possibile votare.
   </p>
   
   <p>
-      <a href="{% url "election@view" election.uuid %}">view the election</a>
+      <a href="{% url "election@view" election.uuid %}">vedi l'elezione</a>
   </p>
 {% endblock %}

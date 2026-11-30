@@ -34,8 +34,8 @@ def create_user(username, password, name = None):
   user.save()
 
 class LoginForm(forms.Form):
-  username = forms.CharField(max_length=50)
-  password = forms.CharField(widget=forms.PasswordInput(), max_length=100)
+  username = forms.CharField(label='Nome utente', max_length=50)
+  password = forms.CharField(label='Password', widget=forms.PasswordInput(), max_length=100)
 
 def password_check(user, password):
   return (user and user.info['password'] == password)
@@ -72,7 +72,7 @@ def password_login_view(request):
           return HttpResponseRedirect(reverse(url_names.AUTH_AFTER))
       except User.DoesNotExist:
         pass
-      error = 'Bad Username or Password'
+      error = 'Nome utente o password errati'
   
   return render_template(request, 'password/login', {'form': form, 'error': error})
     
@@ -96,21 +96,21 @@ def password_forgotten_view(request):
     try:
       user = User.get_by_type_and_id('password', username)
     except User.DoesNotExist:
-      return render_template(request, 'password/forgot', {'return_url': request.GET.get('return_url', ''), 'error': 'no such username'})
+      return render_template(request, 'password/forgot', {'return_url': request.GET.get('return_url', ''), 'error': 'nome utente inesistente'})
     
     body = """
 
-This is a password reminder:
+Ecco il promemoria della tua password:
 
-Your username: %s
-Your password: %s
+Il tuo nome utente: %s
+La tua password: %s
 
 --
 %s
 """ % (user.user_id, user.info['password'], settings.SITE_TITLE)
 
     # FIXME: make this a task
-    send_mail('password reminder', body, settings.SERVER_EMAIL, [format_recipient(user.info['name'], user.info['email'])], fail_silently=False)
+    send_mail('promemoria della password', body, settings.SERVER_EMAIL, [format_recipient(user.info['name'], user.info['email'])], fail_silently=False)
     
     return HttpResponseRedirect(return_url)
   

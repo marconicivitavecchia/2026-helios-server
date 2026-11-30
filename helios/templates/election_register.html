@@ -1,23 +1,23 @@
 {% extends TEMPLATE_BASE %}
 
 {% block content %}
-  <h2 class="title">{{ election.name }} – Register</h2>
+  <h2 class="title">{{ election.name }} – Registrazione</h2>
 
 {% if user %}
 <p>
-    You are currently logged in as {{user.user_id}} [{{user.user_type}}]
+    Hai effettuato l'accesso come {{user.user_id}} [{{user.user_type}}]
 </p>
 {% if voter %}
 <p>
-    You are currently registered for this election.
+    Sei registrato per questa elezione.
 </p>
 {% else %}
 <p>
-    You are <em>not</em> registered for this election.
+    <em>Non</em> sei registrato per questa elezione.
 </p>
 
 <form method="post" action="{% url "election@register" election.uuid %}">
-<input class="button" type="submit" value="register!" />
+<input class="button" type="submit" value="registrati" />
 </form>
 {% endif %}
 

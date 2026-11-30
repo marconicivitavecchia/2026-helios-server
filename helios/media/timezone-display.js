@@ -8,7 +8,7 @@ var HeliosTimezone = (function() {
 
   // Module configuration
   var config = {
-    utcFormatter: new Intl.DateTimeFormat('en-US', {
+    utcFormatter: new Intl.DateTimeFormat('it-IT', {
       timeZone: 'UTC',
       year: 'numeric',
       month: 'short',
@@ -17,7 +17,7 @@ var HeliosTimezone = (function() {
       minute: '2-digit',
       hour12: false
     }),
-    localFormatter: new Intl.DateTimeFormat('en-US', {
+    localFormatter: new Intl.DateTimeFormat('it-IT', {
       year: 'numeric',
       month: 'short',
       day: '2-digit',
@@ -33,7 +33,7 @@ var HeliosTimezone = (function() {
    */
   function getLocalTimezoneName() {
     try {
-      var formatter = new Intl.DateTimeFormat('en-US', {
+      var formatter = new Intl.DateTimeFormat('it-IT', {
         timeZoneName: 'short'
       });
       var parts = formatter.formatToParts(new Date());

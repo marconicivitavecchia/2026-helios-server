@@ -1,16 +1,16 @@
-Dear {{voter.name}},
+Ciao {{voter.name}},
 
 {{custom_message|safe}}
 
 ========
-How to Vote
+Come votare
 
-Election URL:  {{election_vote_url}}
+Indirizzo per votare:  {{election_vote_url}}
 {% if voter.voter_type == "password" %}
-Your voter ID: {{voter.voter_login_id}}
-Your password: {{voter.voter_password}}
+Il tuo ID di votante: {{voter.voter_login_id}}
+La tua password: {{voter.voter_password}}
 {% else %}
-Log in with your {{voter.voter_type}} account.
+Accedi con il tuo account {{voter.voter_type}}.
 {% endif %}
 
 --

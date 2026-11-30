@@ -10,18 +10,18 @@
 {#if $T.question.list_preferences}
 &nbsp;&mdash; scegli una lista e, se vuoi, fino a {$T.question.list_preferences.max_preferences} candidati della stessa lista. Se non scegli nulla la scheda sar&agrave; bianca.
 {#else}
-&mdash; vote for
+&mdash; scegli
 {#if $T.question.min && $T.question.min > 0}
 {#if $T.question.max}
- {$T.question.min} to {$T.question.max}
+ da {$T.question.min} a {$T.question.max}
 {#else}
- at least {$T.question.min}
+ almeno {$T.question.min}
 {#/if}
 {#else}
 {#if $T.question.max}
-{#if $T.question.max > 1} up to{#/if} {$T.question.max}
+{#if $T.question.max > 1} fino a{#/if} {$T.question.max}
 {#else}
- as many as you approve of
+ quante opzioni vuoi
 {#/if} 
 {#/if}
 {#/if}
@@ -41,7 +41,7 @@
     {#if $T.question.answer_urls && $T.question.answer_urls[$T.answer_ordering[$T.answer$index]] && $T.question.answer_urls[$T.answer_ordering[$T.answer$index]] != ""}
       &nbsp;&nbsp;
       <span style="font-size: 12pt;">
-        [<a target="_blank" href="{$T.question.answer_urls[$T.answer_ordering[$T.answer$index]]}" rel="noopener noreferrer">more info</a>]
+        [<a target="_blank" href="{$T.question.answer_urls[$T.answer_ordering[$T.answer$index]]}" rel="noopener noreferrer">maggiori informazioni</a>]
       </span>
     {#/if}
   </label>
@@ -55,17 +55,17 @@
 
 {#if $T.show_reviewall}
 <div style="float: right;">
-<button onclick="BOOTH.validate_and_confirm({$T.question_num});">Proceed</button>
+<button onclick="BOOTH.validate_and_confirm({$T.question_num});">Continua</button>
 </div>
 {#/if}
 
 {#if $T.question_num != 0}
-<button onclick="BOOTH.previous({$T.question_num});">Previous</button>
+<button onclick="BOOTH.previous({$T.question_num});">Indietro</button>
 &nbsp;
 {#/if}
 
 {#if $T.question_num < $T.last_question_num}
-<button onclick="BOOTH.next({$T.question_num});">Next</button>
+<button onclick="BOOTH.next({$T.question_num});">Avanti</button>
 &nbsp;
 {#/if}
 
