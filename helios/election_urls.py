@@ -70,6 +70,7 @@ urlpatterns = [
     path('/set_reg', views.one_election_set_reg, name=names.ELECTION_SET_REG),
     path('/set_featured', views.one_election_set_featured, name=names.ELECTION_SET_FEATURED),
     path('/save_questions', views.one_election_save_questions, name=names.ELECTION_SAVE_QUESTIONS),
+    path('/list_question', views.one_election_list_question, name=names.ELECTION_LIST_QUESTION),
     path('/register', views.one_election_register, name=names.ELECTION_REGISTER),
     path('/freeze', views.one_election_freeze, name=names.ELECTION_FREEZE), # includes freeze_2 as POST target
     

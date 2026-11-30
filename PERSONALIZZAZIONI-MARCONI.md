@@ -33,15 +33,24 @@ Dati di progetto (30/11/2026): fino a 4 liste, fino a circa 10 candidati per lis
 della stessa lista. Con il metodo "tutte le combinazioni" sono al massimo 1+10+45 = 56 risposte per lista,
 cioe 224 risposte in totale: da qui la prova di prestazioni. Nessuna urgenza (prossime elezioni tra mesi).
 
-- [ ] Decisioni di progetto (vedi domande aperte in chat)
-- [ ] Prova di prestazioni del seggio con molte risposte (telefono incluso)
-- [ ] Modello dati / tipo di domanda
-- [ ] Interfaccia amministratore per definire liste e candidati
-- [ ] Seggio di voto (`heliosbooth`)
-- [ ] Verifica della scheda (`heliosverifier`, verifica singola scheda)
-- [ ] Risultati: voti di lista e preferenze per candidato
-- [ ] Test automatici
-- [ ] Elezione demo completa (voto, spoglio, risultati)
+- [x] Decisioni di progetto: una lista + fino a N (1-3) preferenze della stessa lista; scheda bianca e sola lista valide
+- [x] Prova di prestazioni con 224 risposte (4 liste x 10 candidati, 2 preferenze), 30/11/2026, su PC (Chromium, 2 vCPU):
+      cifratura nel seggio ~19 s (5 risposte: 1,3 s; 44 risposte: 4,9 s), scheda ~0,9 MB,
+      verifica sul server ~11 s di CPU per scheda (44 risposte: 2,2 s), spoglio e decifrazione ~2 s
+- [x] Prova da telefono con `crea_elezione_prova.py` (non committare quel file), 30/11/2026, cifratura nel seggio:
+      224 risposte (4x10): Pixel 6a 20 s, Samsung SM-A202F 100 s;
+      148 risposte (4x8): Pixel 6a 9 s, Samsung SM-A202F 67 s;
+      88 risposte (4x6): Pixel 6a 6 s, Samsung SM-A202F 40 s
+- [x] Decisione: strada delle combinazioni (nessuna modifica alla crittografia), massimo 300 risposte per domanda
+- [x] Modello dati / tipo di domanda (`helios/list_preferences.py`, campo `list_preferences` nella domanda; il salvataggio rifiuta domande non coerenti)
+- [x] Interfaccia amministratore: pagina "Aggiungi o modifica una domanda con liste e preferenze" (`/helios/elections/<uuid>/list_question`)
+- [x] Seggio di voto (`heliosbooth`): scelta lista (radio) + preferenze (caselle limitate), scheda bianca, ripristino cambiando idea
+- [ ] Verifica della scheda (`heliosverifier`): usa le etichette delle risposte ("Lista A: Anna e Carla"), da provare a mano
+- [x] Risultati: voti di lista e preferenze per candidato (nessuna assegnazione dei seggi, solo conteggi)
+- [x] Test automatici: `helios/test_list_preferences.py` (45 test); suite completa 382 test OK (1 saltato)
+- [x] Prova nel browser (Chromium): lista+2 preferenze, sola lista, cambio lista, scheda bianca, ritorno dalla revisione; verifica e spoglio sul server corretti
+- [ ] Commit, push, deploy e prova sul server vero (anche da telefono)
+- [ ] Testi del seggio e dell'interfaccia lista in italiano: fatti; il resto del seggio resta in inglese fino alla traduzione (punto 3)
 
 ## 3. Traduzione in italiano
 

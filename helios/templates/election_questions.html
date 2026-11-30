@@ -216,6 +216,12 @@
 
   </script>
 
+{% if admin_p and not election.frozen_at %}
+  <p style="margin: 10px 0;">
+    <a href="{% url "election@list-question" election.uuid %}">Aggiungi o modifica una domanda con liste e preferenze</a>
+  </p>
+{% endif %}
+
   <div id="questions">
   </div>
 					

@@ -192,11 +192,35 @@ Once you do this, the tally will visible to you, the administrator, only.
 <h3 class="highlight-box">Tally</h3>
 {% for question in election.pretty_result %}
 <b><span style="font-size:0.8em;">Question #{{forloop.counter}}</span><br />{{question.question}}</b><br />
+{% if question.list_result %}
+<table class="pretty" style="width: auto;">
+<tr><th align="left">Lista / candidato</th><th align="right" style="padding-left:40px;">Voti</th></tr>
+{% for l in question.list_result.lists %}
+<tr><td style="padding-right:80px; font-weight:bold;">{{l.name}}</td><td align="right" style="font-weight:bold;">{{l.votes}}</td></tr>
+{% for c in l.candidates %}
+<tr><td style="padding-left:30px; padding-right:80px;">{{c.name}}</td><td align="right">{{c.preferences}} {% if c.preferences == 1 %}preferenza{% else %}preferenze{% endif %}</td></tr>
+{% endfor %}
+{% endfor %}
+{% if question.list_result.blank != None %}
+<tr><td style="padding-right:80px;">Schede bianche</td><td align="right">{{question.list_result.blank}}</td></tr>
+{% endif %}
+</table>
+<p style="font-size:0.8em;">I voti di lista comprendono anche le schede con preferenze. Ogni preferenza &egrave; conteggiata una volta per il candidato indicato.</p>
+<details>
+<summary style="font-size:0.85em;">Conteggio per ogni scheda possibile</summary>
+<table class="pretty" style="width: auto;">
+{% for answer in question.answers %}
+<tr><td style="padding-right:80px;">{{answer.answer}}</td><td align="right">{{answer.count}}</td></tr>
+{% endfor %}
+</table>
+</details>
+{% else %}
 <table class="pretty" style="width: auto;">
 {% for answer in question.answers %}
 <tr><td style="padding-right:80px;{% if answer.winner %}font-weight:bold;{% endif %}">{{answer.answer}}{% if answer.tied %} <em>(tied)</em>{% endif %}</td><td align="right" style="{% if answer.winner %}font-weight:bold;{% endif %}">{{answer.count}}</td></tr>
 {% endfor %}
 </table>
+{% endif %}
 {% if question.unfilled_seats %}
 <p><em>Tie: the answers marked (tied) received the same number of votes, so {{question.unfilled_seats}} seat{{question.unfilled_seats|pluralize}} {{question.unfilled_seats|pluralize:"is,are"}} left unfilled.</em></p>
 {% endif %}

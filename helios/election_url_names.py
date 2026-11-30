@@ -37,6 +37,7 @@ ELECTION_QUESTIONS="election@questions"
 ELECTION_SET_REG="election@set-reg"
 ELECTION_SET_FEATURED="election@set-featured"
 ELECTION_SAVE_QUESTIONS="election@save-questions"
+ELECTION_LIST_QUESTION="election@list-question"
 ELECTION_REGISTER="election@register"
 ELECTION_FREEZE="election@freeze"
 

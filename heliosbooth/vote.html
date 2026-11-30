@@ -299,6 +299,12 @@ BOOTH.show_question = function(question_num) {
 		      'answer_ordering': BOOTH.election.question_answer_orderings[question_num]
                 });
 
+  // domande "lista + preferenze": l'interfaccia e' costruita da BOOTH.list_render
+  if (BOOTH.election.questions[question_num].list_preferences) {
+    BOOTH.list_render(question_num);
+    return;
+  }
+
   // fake clicking through the answers, to trigger the disabling if need be
   // first we remove the answers array
   var answer_array = BOOTH.ballot.answers[question_num];
@@ -313,6 +319,156 @@ BOOTH.show_question = function(question_num) {
 };
 
 
+
+// ---------------------------------------------------------------------------
+// Domande "lista + preferenze".
+// Il votante sceglie una lista e fino a N candidati di quella lista. Ogni scelta
+// valida corrisponde a una sola risposta della domanda (vedi helios/list_preferences.py):
+// qui si traduce la scelta nell'indice della risposta in BOOTH.ballot.answers.
+// I nomi sono inseriti come testo (mai come HTML).
+// ---------------------------------------------------------------------------
+BOOTH.list_state = {};
+
+BOOTH.list_key = function(list_index, candidates) {
+  return list_index + ':' + candidates.slice().sort(function(a, b) { return a - b; }).join(',');
+};
+
+// la scelta corrente (lista + candidati) -> indice della risposta, oppure null per scheda bianca
+BOOTH.list_answer_index = function(question_num) {
+  var state = BOOTH.list_state[question_num];
+  if (state.list == null) return null;
+  var combos = BOOTH.election.questions[question_num].list_preferences.combos;
+  var key = BOOTH.list_key(state.list, state.cands);
+  for (var i = 0; i < combos.length; i++) {
+    if (BOOTH.list_key(combos[i][0], combos[i][1]) == key) return i;
+  }
+  return null;
+};
+
+// l'indice della risposta -> scelta (usato quando si torna indietro a cambiare)
+BOOTH.list_restore = function(question_num) {
+  var answers = BOOTH.ballot.answers[question_num];
+  var combos = BOOTH.election.questions[question_num].list_preferences.combos;
+  if (answers.length == 1 && combos[answers[0]]) {
+    BOOTH.list_state[question_num] = {list: combos[answers[0]][0], cands: combos[answers[0]][1].slice()};
+  } else {
+    BOOTH.list_state[question_num] = {list: null, cands: []};
+  }
+};
+
+BOOTH.list_apply = function(question_num) {
+  var idx = BOOTH.list_answer_index(question_num);
+  BOOTH.ballot.answers[question_num] = (idx == null) ? [] : [idx];
+  BOOTH.dirty[question_num] = true;
+  BOOTH.list_render(question_num);
+};
+
+BOOTH.list_choose = function(question_num, list_index) {
+  var state = BOOTH.list_state[question_num];
+  if (list_index == null) {
+    BOOTH.list_state[question_num] = {list: null, cands: []};
+  } else if (state.list != list_index) {
+    // cambiando lista le preferenze della lista precedente non valgono piu'
+    BOOTH.list_state[question_num] = {list: list_index, cands: []};
+  }
+  BOOTH.list_apply(question_num);
+};
+
+BOOTH.list_toggle = function(question_num, candidate_index, checked_p) {
+  var state = BOOTH.list_state[question_num];
+  var max = BOOTH.election.questions[question_num].list_preferences.max_preferences;
+  var pos = $.inArray(candidate_index, state.cands);
+  if (checked_p && pos == -1 && state.cands.length < max) {
+    state.cands.push(candidate_index);
+  } else if (!checked_p && pos != -1) {
+    state.cands.splice(pos, 1);
+  }
+  BOOTH.list_apply(question_num);
+};
+
+BOOTH.list_render = function(question_num) {
+  var question = BOOTH.election.questions[question_num];
+  var lp = question.list_preferences;
+  if (!BOOTH.list_state[question_num] || !BOOTH.list_state[question_num].initialized) {
+    BOOTH.list_restore(question_num);
+    BOOTH.list_state[question_num].initialized = true;
+  }
+  var state = BOOTH.list_state[question_num];
+
+  var box = document.getElementById('list_ui');
+  while (box.firstChild) box.removeChild(box.firstChild);
+
+  var make = function(tag, text, className) {
+    var el = document.createElement(tag);
+    if (text != null) el.appendChild(document.createTextNode(text));
+    if (className) el.className = className;
+    return el;
+  };
+
+  var radio_row = function(label, checked, onchange, id) {
+    var row = make('div', null, 'list_row' + (checked ? ' selected' : ''));
+    var input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'list_choice';
+    input.id = id;
+    input.checked = checked;
+    input.onclick = onchange;
+    var lab = make('label', label, 'answer');
+    lab.setAttribute('for', id);
+    row.appendChild(input);
+    row.appendChild(lab);
+    return row;
+  };
+
+  box.appendChild(make('h4', 'Scegli la lista'));
+  for (var i = 0; i < lp.lists.length; i++) {
+    box.appendChild(radio_row(lp.lists[i].name, state.list === i,
+      (function(idx) { return function() { BOOTH.list_choose(question_num, idx); }; })(i),
+      'list_choice_' + i));
+  }
+  box.appendChild(radio_row('Nessuna lista (scheda bianca)', state.list === null,
+    function() { BOOTH.list_choose(question_num, null); }, 'list_choice_blank'));
+
+  if (state.list !== null) {
+    var max = lp.max_preferences;
+    var chosen = lp.lists[state.list];
+    var title = (max == 1) ? 'Puoi indicare un candidato della lista (facoltativo)'
+                          : 'Puoi indicare fino a ' + max + ' candidati della lista (facoltativo)';
+    box.appendChild(make('h4', title));
+
+    for (var c = 0; c < chosen.candidates.length; c++) {
+      var is_checked = $.inArray(c, state.cands) != -1;
+      var row = make('div', null, 'list_row' + (is_checked ? ' selected' : ''));
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'ballot_answer';
+      input.id = 'list_cand_' + c;
+      input.checked = is_checked;
+      input.disabled = !is_checked && state.cands.length >= max;
+      input.onclick = (function(idx) { return function() { BOOTH.list_toggle(question_num, idx, this.checked); }; })(c);
+      var lab = make('label', chosen.candidates[c], 'answer');
+      lab.setAttribute('for', 'list_cand_' + c);
+      row.appendChild(input);
+      row.appendChild(lab);
+      box.appendChild(row);
+    }
+  }
+
+  var summary;
+  if (state.list === null) {
+    summary = 'Scheda bianca: non hai scelto nessuna lista.';
+  } else if (state.cands.length == 0) {
+    summary = 'Voti la lista "' + lp.lists[state.list].name + '", senza preferenze.';
+  } else {
+    var names = [];
+    for (var k = 0; k < state.cands.length; k++) names.push(lp.lists[state.list].candidates[state.cands[k]]);
+    summary = 'Voti la lista "' + lp.lists[state.list].name + '" con ' +
+      (names.length == 1 ? 'la preferenza per ' : 'le preferenze per ') + names.join(' e ') + '.';
+  }
+  var warning = document.getElementById('warning_box');
+  while (warning.firstChild) warning.removeChild(warning.firstChild);
+  warning.appendChild(document.createTextNode(summary));
+};
 
 BOOTH.click_checkbox_script = function(question_num, answer_num) {
   document.forms['answer_form']['answer_'+question_num+'_'+answer_num].click();

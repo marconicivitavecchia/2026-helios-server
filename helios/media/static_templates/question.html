@@ -5,7 +5,11 @@
       {#if $T.admin_p}
       <span class="question-actions">
         {#if $T.question$index > 0}[<a href="javascript:question_move_up({$T.question$index});">↑</a>]{#/if}
+        {#if $T.question.list_preferences}
+        [<a href="./list_question">modifica liste</a>]
+        {#else}
         [<a href="javascript:question_edit({$T.question$index})">edit</a>]
+        {#/if}
         [<a href="javascript:question_remove({$T.question$index})" onclick="return confirm('Are you sure you want to remove this question?');">×</a>]
       </span>
       {#/if}
@@ -27,6 +31,19 @@
     {#/if}
   </div>
   
+  {#if $T.question.list_preferences}
+  <p class="answer-text">
+    Domanda con liste e preferenze: fino a {$T.question.list_preferences.max_preferences} preferenze per scheda,
+    {$T.question.answers.length} schede possibili.
+  </p>
+  <ul class="answers-list">
+    {#foreach $T.question.list_preferences.lists as list}
+    <li class="answer-item">
+      <span class="answer-text"><b>{$T.list.name}</b> &mdash; {$T.list.candidates.length} candidati: {$T.list.candidates.join(', ')}</span>
+    </li>
+    {#/for}
+  </ul>
+  {#else}
   <ul class="answers-list">
     {#foreach $T.question.answers as answer}
     <li class="answer-item">
@@ -39,6 +56,7 @@
     </li>
     {#/for}
   </ul>
+  {#/if}
 </div>
 
 <div id="q_edit_{$T.question$index}" class="question-edit-card" style="display:none;">

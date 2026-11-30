@@ -28,6 +28,7 @@ from helios_auth.security import check_csrf, login_required, get_user, save_in_s
 from helios_auth.utils import same_site_path
 from . import datatypes
 from . import forms
+from . import list_preferences
 from . import tasks
 from .crypto import algs, electionalgs, elgamal
 from .crypto import utils as cryptoutils
@@ -1312,6 +1313,72 @@ def one_election_save_questions(request, election):
     return SUCCESS
   else:
     return FAILURE
+
+
+@election_admin(frozen=False)
+def one_election_list_question(request, election):
+  """
+  Defines the "list + preferences" question: the administrator writes lists and candidates,
+  and the answers (every valid ballot) are generated. See helios/list_preferences.py.
+  """
+  questions = list(election.questions or [])
+  existing_index = None
+  for i, q in enumerate(questions):
+    if list_preferences.is_list_question(q):
+      existing_index = i
+      break
+
+  if request.method == 'POST':
+    check_csrf(request)
+    form = {
+      'question': request.POST.get('question', ''),
+      'lists_text': request.POST.get('lists_text', ''),
+      'max_preferences': request.POST.get('max_preferences', ''),
+    }
+
+    try:
+      max_preferences = int(form['max_preferences'])
+    except ValueError:
+      max_preferences = None
+
+    try:
+      lists = list_preferences.parse_lists_text(form['lists_text'])
+      new_question = list_preferences.build_question(form['question'], lists, max_preferences)
+    except list_preferences.ListPreferencesError as e:
+      return render_template(request, 'election_list_question', {
+        'election': election, 'form': form, 'error': str(e),
+        'max_answers': list_preferences.MAX_ANSWERS,
+        'max_preferences_limit': list_preferences.MAX_PREFERENCES_LIMIT})
+
+    if existing_index is None:
+      questions.append(new_question)
+    else:
+      questions[existing_index] = new_question
+
+    if not election.save_questions_safely(questions):
+      return HttpResponseBadRequest('invalid questions')
+    election.save()
+
+    return HttpResponseRedirect(settings.SECURE_URL_HOST + reverse(url_names.election.ELECTION_QUESTIONS, args=[election.uuid]))
+
+  if existing_index is not None:
+    existing = questions[existing_index]
+    form = {
+      'question': existing['question'],
+      'lists_text': list_preferences.lists_to_text(existing['list_preferences']['lists']),
+      'max_preferences': str(existing['list_preferences']['max_preferences']),
+    }
+  else:
+    form = {
+      'question': 'Vota una lista ed esprimi le preferenze',
+      'lists_text': '',
+      'max_preferences': '2',
+    }
+
+  return render_template(request, 'election_list_question', {
+    'election': election, 'form': form, 'error': None,
+    'max_answers': list_preferences.MAX_ANSWERS,
+    'max_preferences_limit': list_preferences.MAX_PREFERENCES_LIMIT})
 
 @transaction.atomic
 @election_admin(frozen=False)

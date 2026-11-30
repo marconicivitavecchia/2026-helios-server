@@ -18,6 +18,7 @@ from django.utils.html import format_html, format_html_join
 from validate_email import validate_email
 
 from helios import datatypes
+from helios import list_preferences
 from helios import utils
 from helios.datatypes.djangofield import LDObjectField
 # useful stuff in helios_auth
@@ -321,6 +322,10 @@ class Election(HeliosModel):
         # abort saving if bad URL
         if not (answer_url[:7] == "http://" or answer_url[:8]== "https://"):
           return False
+
+      # list + preferences questions must match the structure they were generated from
+      if list_preferences.is_list_question(q) and not list_preferences.is_consistent(q):
+        return False
 
     self.questions = questions
     return True
@@ -752,6 +757,19 @@ class Election(HeliosModel):
     # loop through questions
     for i in range(len(self.questions)):
       q = self.questions[i]
+
+      if list_preferences.is_list_question(q):
+        # no winner among the combinations: show votes per list and preferences per candidate
+        total_ballots = self.encrypted_tally.num_tallied if self.encrypted_tally else self.num_cast_votes
+        prettified_result.append({
+          'question': q['short_name'],
+          'answers': [{'answer': a, 'count': raw_result[i][j], 'winner': False, 'tied': False}
+                      for j, a in enumerate(q['answers'])],
+          'list_result': list_preferences.aggregate_result(q, raw_result[i], total_ballots),
+          'unfilled_seats': 0,
+        })
+        continue
+
       winners, tied = electionalgs.one_question_result(q, raw_result[i], self.num_cast_votes)
       pretty_question = []
 

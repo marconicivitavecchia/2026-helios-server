@@ -104,3 +104,9 @@ h3 {
 #loading_div {
   display: none;
 }
+
+/* domande lista + preferenze */
+#list_ui h4 { margin: 14px 0 6px 0; }
+#list_ui .list_row { padding: 4px 6px; margin: 2px 0; border-radius: 4px; }
+#list_ui .list_row.selected { background: #e6f2e6; }
+#list_ui .list_row label { cursor: pointer; }

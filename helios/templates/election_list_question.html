@@ -1,0 +1,101 @@
+{% extends TEMPLATE_BASE %}
+
+{% block title %}Liste e preferenze - {{election.name}}{% endblock %}
+
+{% block content %}
+  <h3 class="title">{{election.name}} &mdash; Liste e preferenze <span style="font-size:0.7em;">[<a href="{% url "election@questions" election.uuid %}">torna alle domande</a>]</span></h3>
+
+<p>
+  Con questa pagina definisci una votazione in cui ogni votante sceglie <b>una sola lista</b> e, se vuole,
+  <b>fino a un certo numero di candidati di quella lista</b> (le preferenze). Si pu&ograve; anche votare la sola lista
+  o lasciare la scheda bianca.
+</p>
+
+<p>
+  Scrivi le liste in questo modo: una riga che inizia con <code>#</code> con il nome della lista,
+  e sotto, uno per riga, i suoi candidati.
+</p>
+
+<pre style="background:#f4f4f4; padding:8px; display:inline-block;">
+# Lista 1 - Rinnovamento
+Mario Rossi
+Anna Bianchi
+# Lista 2 - Futuro
+Giulia Neri
+Paolo Gialli
+</pre>
+
+{% if error %}
+<p style="color: red; font-weight: bold;">{{error}}</p>
+{% endif %}
+
+<form method="post" action="">
+<input type="hidden" name="csrf_token" value="{{csrf_token}}" />
+
+<p>
+  <label for="question"><b>Testo della domanda</b></label><br />
+  <input type="text" id="question" name="question" size="80" value="{{form.question}}" />
+</p>
+
+<p>
+  <label for="max_preferences"><b>Numero massimo di preferenze</b></label>
+  <select id="max_preferences" name="max_preferences">
+    <option value="1"{% if form.max_preferences == "1" %} selected{% endif %}>1</option>
+    <option value="2"{% if form.max_preferences == "2" %} selected{% endif %}>2</option>
+    <option value="3"{% if form.max_preferences == "3" %} selected{% endif %}>3</option>
+  </select>
+</p>
+
+<p>
+  <label for="lists_text"><b>Liste e candidati</b></label><br />
+  <textarea id="lists_text" name="lists_text" rows="22" cols="80" style="font-family: monospace;">{{form.lists_text}}</textarea>
+</p>
+
+<p id="count_box" style="font-size: 0.9em;"></p>
+
+<input class="button" type="submit" value="Salva liste e preferenze" />
+</form>
+
+<p style="font-size: 0.85em; margin-top: 20px;">
+  Dietro le quinte Helios genera una risposta per ogni scheda valida (la sola lista, la lista con un candidato,
+  la lista con due candidati, ...), e il votante non le vede: nel seggio sceglie la lista e spunta i candidati.
+  Pi&ugrave; schede possibili ci sono, pi&ugrave; tempo serve per cifrare la scheda, soprattutto con telefoni datati:
+  il massimo consentito &egrave; {{max_answers}} schede possibili.
+</p>
+
+<script language="javascript">
+  var MAX_ANSWERS = {{max_answers}};
+
+  function choose(n, k) {
+    var result = 1;
+    for (var i = 1; i <= k; i++) { result = result * (n - k + i) / i; }
+    return Math.round(result);
+  }
+
+  function update_count() {
+    var max_pref = parseInt(document.getElementById('max_preferences').value, 10);
+    var lines = document.getElementById('lists_text').value.split('\n');
+    var sizes = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (line === '') continue;
+      if (line.charAt(0) === '#') { sizes.push(0); }
+      else if (sizes.length > 0) { sizes[sizes.length - 1] += 1; }
+    }
+    var total = 0;
+    for (var j = 0; j < sizes.length; j++) {
+      total += 1;
+      for (var k = 1; k <= max_pref; k++) { total += choose(sizes[j], k); }
+    }
+    var box = document.getElementById('count_box');
+    if (sizes.length === 0) { box.innerHTML = ''; return; }
+    box.innerHTML = 'Liste: ' + sizes.length + ' &mdash; schede possibili: <b>' + total + '</b> (massimo ' + MAX_ANSWERS + ')';
+    box.style.color = total > MAX_ANSWERS ? 'red' : 'inherit';
+  }
+
+  document.getElementById('lists_text').addEventListener('input', update_count);
+  document.getElementById('max_preferences').addEventListener('change', update_count);
+  update_count();
+</script>
+
+{% endblock %}

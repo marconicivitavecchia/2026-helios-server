@@ -6,8 +6,11 @@
 <br /> 
 <b style="white-space: pre-line;">{$T.question.question}</b>
 <br />
-<span style="font-size: 0.6em;">#{$T.question_num + 1} of {$T.last_question_num + 1} &mdash;
- vote for
+<span style="font-size: 0.6em;">#{$T.question_num + 1} di {$T.last_question_num + 1}
+{#if $T.question.list_preferences}
+&nbsp;&mdash; scegli una lista e, se vuoi, fino a {$T.question.list_preferences.max_preferences} candidati della stessa lista. Se non scegli nulla la scheda sar&agrave; bianca.
+{#else}
+&mdash; vote for
 {#if $T.question.min && $T.question.min > 0}
 {#if $T.question.max}
  {$T.question.min} to {$T.question.max}
@@ -21,9 +24,13 @@
  as many as you approve of
 {#/if} 
 {#/if}
+{#/if}
 </span>
 </p>
 
+{#if $T.question.list_preferences}
+<div id="list_ui"></div>
+{#else}
 {#foreach $T.question.answers as answer}
 <div id="answer_label_{$T.question_num}_{$T.answer_ordering[$T.answer$index]}">
   <input type="checkbox" class="ballot_answer" id="answer_{$T.question_num}_{$T.answer_ordering[$T.answer$index]}" name="answer_{$T.question_num}_{$T.answer_ordering[$T.answer$index]}" value="yes" onclick="BOOTH.click_checkbox({$T.question_num}, {$T.answer_ordering[$T.answer$index]}, this.checked);" />
@@ -40,6 +47,7 @@
   </label>
 </div>
 {#/for}
+{#/if}
 
 <div id="warning_box" style="color: green; text-align:center; font-size: 0.8em; padding-top:10px; padding-bottom: 10px; height:50px;">
 </div>
