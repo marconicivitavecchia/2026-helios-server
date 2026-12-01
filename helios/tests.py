@@ -213,6 +213,28 @@ class ElectionModelTests(TestCase):
         self.assertEqual(auth_models.User.get_by_type_and_id('github', 'Alice').id, existing.id)
         self.assertEqual(self.election.voter_set.get(user=existing).voter_login_id, 'Alice')
 
+    def test_add_voters_file_google_voter_gets_name_from_file(self):
+        # the name in the voter file must be used for account-based voters too,
+        # not the email/ID (it ends up in the "Ciao <name>" of the invitation email)
+        vf = models.VoterFile.objects.create(election=self.election, voter_file_content='google,anna.rossi@example.com,anna.rossi@example.com,Anna Rossi\n')
+        vf.process()
+
+        voter = self.election.voter_set.get(voter_login_id='anna.rossi@example.com')
+        self.assertEqual(voter.name, 'Anna Rossi')
+
+    def test_add_voters_file_replaces_placeholder_name_only(self):
+        # an existing user whose name is just the ID gets the real name,
+        # while a real name (e.g. from a previous login) is left alone
+        auth_models.User.objects.create(user_type='google', user_id='b@example.com', name='b@example.com', info={})
+        auth_models.User.objects.create(user_type='google', user_id='c@example.com', name='Carla Vera', info={})
+        content = ('google,b@example.com,b@example.com,Bruno Neri\n'
+                   'google,c@example.com,c@example.com,Altro Nome\n')
+        vf = models.VoterFile.objects.create(election=self.election, voter_file_content=content)
+        vf.process()
+
+        self.assertEqual(auth_models.User.get_by_type_and_id('google', 'b@example.com').name, 'Bruno Neri')
+        self.assertEqual(auth_models.User.get_by_type_and_id('google', 'c@example.com').name, 'Carla Vera')
+
     def test_add_voters_file_counts_only_added_voters(self):
         # a duplicate row and an opted-out voter are skipped, so they must not be
         # reported as loaded

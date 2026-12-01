@@ -41,12 +41,6 @@ window.onbeforeunload = function(evt) {
     <img src="/static/helios/loading.gif" />
 </div>
 
-<div style="word-wrap: break-word; width: 90vw;">
-Il codice di tracciamento della tua scheda è:<br>
-<b>{{vote_fingerprint}}</b>
-<br><br>
-</div>
-
 <div id="all_forms">
 
 {% if voter %}
@@ -77,30 +71,41 @@ Il codice di tracciamento della tua scheda è:<br>
 </p>
 {% endif %}
 {% else %}
+<div style="border: 2px solid #e8a33d; background: #fff8e6; border-radius: 6px; padding: 1em 1.5em; max-width: 36em; margin-bottom: 1.5em;">
+<p style="font-size: 1.2em; margin-bottom: 0.5em;">
+  <b>Manca un ultimo passaggio:</b> per registrare il tuo voto devi accedere.
+</p>
 <p>
 {% if election.openreg %}
 
   {% if election.eligibility %}
   {% else %}
-   Questa elezione è aperta a <em>chiunque</em>: accedi con l'account che preferisci.
+   Questa elezione è aperta a <em>chiunque</em>: premi il pulsante qui sotto e accedi con l'account che preferisci.
   {% endif %}
 
 {% else %}
-  {% if show_password %}Oppure, se sei stato invitato a votare con un account, accedi con quello.{% else %}Questa elezione è riservata ai <em>votanti registrati</em>: accedi con
-  lo stesso account con cui sei stato registrato.{% endif %}
+  {% if show_password %}Oppure, se sei stato invitato a votare con un account, premi il pulsante qui sotto e accedi con quello.{% else %}Questa elezione è riservata ai <em>votanti registrati</em>: premi il pulsante qui sotto e accedi
+  con lo stesso account su cui hai ricevuto l'invito.{% endif %}
 {% endif %}
 </p>
 
 {{login_box|safe}}
 
-<br />
-Non preoccuparti, conserviamo la tua scheda mentre accedi.
+<p class="small" style="margin-bottom: 0;">
+Finché non accedi, il tuo voto <b>non viene registrato</b>. Non preoccuparti: la tua scheda cifrata viene conservata mentre accedi.
+</p>
+</div>
 {% endif %}
 {% endif %}
 
 {# closes if voter #}
 {% endif %}
 
+</div>
+
+<div style="word-wrap: break-word; width: 90vw; font-size: 0.9em; color: #555;">
+Il codice di tracciamento della tua scheda è:<br>
+<b>{{vote_fingerprint}}</b>
 </div>
 
 {% endblock %}

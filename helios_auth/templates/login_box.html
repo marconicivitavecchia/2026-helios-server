@@ -2,14 +2,22 @@
 <p>
 <a class="small button" href="{% url "auth@start" system_name=default_auth_system %}?return_url={{return_url|urlencode}}">Accedi</a></p>
 {% else %}
+<style>
+  a.login-btn { display: inline-flex; align-items: center; gap: 12px; padding: 10px 22px 10px 14px;
+    background: #fff; color: #3c4043; border: 1px solid #c4c7c5; border-radius: 6px;
+    font-size: 1.15em; font-weight: 600; text-decoration: none; line-height: 1.2; }
+  a.login-btn:hover, a.login-btn:focus { background: #f1f3f4; border-color: #8a8d90; color: #202124; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+  a.login-btn img { height: 28px; width: auto; border: 0; }
+</style>
 {% for auth_system in enabled_auth_systems %}
 {% if auth_system == "password" %}
 {% else %}
 <p>
-    <a href="{{SECURE_URL_HOST}}{% url "auth@start" system_name=auth_system %}?return_url={{return_url|urlencode}}" style="font-size: 1.4em;">
-<img style="height: 35px; border: 0px;" src="/static/auth/login-icons/{{auth_system}}.png" alt="{{auth_system}}" /> {{auth_system}}
-{% endif %}
-</a>
+    <a class="login-btn" href="{{SECURE_URL_HOST}}{% url "auth@start" system_name=auth_system %}?return_url={{return_url|urlencode}}">
+      <img src="/static/auth/login-icons/{{auth_system}}.png" alt="" />
+      <span>Accedi con {% if auth_system == "google" %}Google{% elif auth_system == "github" %}GitHub{% elif auth_system == "gitlab" %}GitLab{% elif auth_system == "linkedin" %}LinkedIn{% elif auth_system == "ldap" %}LDAP{% elif auth_system == "cas" %}CAS{% else %}{{auth_system|capfirst}}{% endif %}</span>
+    </a>
 </p>
+{% endif %}
 {% endfor %}
 {% endif %}
