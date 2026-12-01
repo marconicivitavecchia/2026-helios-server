@@ -72,3 +72,9 @@ Registro scelto: "tu", diretto e semplice. Glossario: trustee = scrutatore, ball
 
 - [ ] Prova su dispositivi reali (telefono, tablet, PC del laboratorio)
 - [ ] Backup del database, tag git della versione, niente piu modifiche
+
+## 5. FIXME & TODO
+
+- [ ] FIXME: Nella mail, in <VOTER_NAME>, compare l'indirizzo email invece del nome
+- [ ] FIXME: Se possibile rendere più chiaro nella schermata di `election_cast_confirm.html` che bisogna loggarsi, con il grassetto o magari aggiornando il logo di Google (è quello vecchio)
+- [ ] TODO: Mettere in questo repo un testo email simple e altre istruzioni utili durante le elezioni
