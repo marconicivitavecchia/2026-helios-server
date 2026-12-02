@@ -121,6 +121,7 @@ BOOTH.setup_workers = function(election_raw_json) {
       // and one worker per question
       BOOTH.encrypted_answers = [];
       BOOTH.answer_timestamps = [];
+      BOOTH.question_progress = [];
       BOOTH.worker = new window.Worker("boothworker-single.js");
       BOOTH.worker.postMessage({
         'type': 'setup',
@@ -132,11 +133,19 @@ BOOTH.setup_workers = function(election_raw_json) {
         if (event.data.type == 'log')
           return BOOTH.log(event.data.msg);
 
+        // progress of the encryption of one question (ignored if the answer has changed meanwhile)
+        if (event.data.type == 'progress') {
+          if (event.data.id == BOOTH.answer_timestamps[event.data.q_num])
+            BOOTH.question_progress[event.data.q_num] = event.data.progress;
+          return;
+        }
+
         // result of encryption
         if (event.data.type == 'result') {
           // this check ensures that race conditions
           // don't screw up votes.
           if (event.data.id == BOOTH.answer_timestamps[event.data.q_num]) {
+            BOOTH.question_progress[event.data.q_num] = 100;
             BOOTH.encrypted_answers[event.data.q_num] = HELIOS.EncryptedAnswer.fromJSONObject(event.data.encrypted_answer, BOOTH.election);
             BOOTH.log("got encrypted answer " + event.data.q_num);
           } else {
@@ -216,6 +225,7 @@ BOOTH.show_election = function() {
 BOOTH.launch_async_encryption_answer = function(question_num) {
    BOOTH.answer_timestamps[question_num] = new Date().getTime();
    BOOTH.encrypted_answers[question_num] = null;
+   BOOTH.question_progress[question_num] = 0;
    BOOTH.dirty[question_num] = false;
    BOOTH.worker.postMessage({
       'type' : 'encrypt',
@@ -638,7 +648,17 @@ BOOTH.wait_for_ciphertexts = function() {
     BOOTH.total_cycles_waited += 1;
 
     var answers_done = _.reject(BOOTH.encrypted_answers, _.isNull);
-    var percentage_done = Math.round((100 * answers_done.length) / BOOTH.encrypted_answers.length);
+
+    // average over the questions: finished ones count 100, the others what the worker has reported so far
+    // (never 100 before every answer has really arrived)
+    var percentage_done = 100;
+    if (answers_done.length < BOOTH.encrypted_answers.length) {
+      var sum = 0;
+      _(BOOTH.encrypted_answers).each(function(enc_answer, q_num) {
+        sum += enc_answer ? 100 : (BOOTH.question_progress[q_num] || 0);
+      });
+      percentage_done = Math.min(99, Math.round(sum / BOOTH.encrypted_answers.length));
+    }
 
     // 1200 cicli da mezzo secondo = 10 minuti: con molte risposte (liste e preferenze) i telefoni piu' lenti impiegano diversi minuti
     if (BOOTH.total_cycles_waited > 1200) {

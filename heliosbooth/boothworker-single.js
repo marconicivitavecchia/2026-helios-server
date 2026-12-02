@@ -33,7 +33,26 @@ function do_setup(message) {
 function do_encrypt(message) {
     console.log("encrypting answer for question " + ELECTION.questions[message.q_num]);
 
-    var encrypted_answer = new HELIOS.EncryptedAnswer(ELECTION.questions[message.q_num], message.answer, ELECTION.public_key);
+    var question = ELECTION.questions[message.q_num];
+
+    // report the progress to the page while encrypting (at most ~10 messages per second):
+    // one tick per answer, plus max ticks for the overall proof, as in HELIOS.EncryptedVote
+    var progress = new UTILS.PROGRESS();
+    progress.addTicks(question.answers.length + (question.max != null ? question.max : 0));
+    var last_sent = -1, last_sent_at = 0;
+    var base_tick = progress.tick;
+    progress.tick = function() {
+      base_tick.call(this);
+      var percent = Math.min(this.progress(), 99);
+      var now = new Date().getTime();
+      if (percent != last_sent && (now - last_sent_at > 100)) {
+        last_sent = percent;
+        last_sent_at = now;
+        self.postMessage({'type': 'progress', 'q_num': message.q_num, 'id': message.id, 'progress': percent});
+      }
+    };
+
+    var encrypted_answer = new HELIOS.EncryptedAnswer(question, message.answer, ELECTION.public_key, progress);
 
     console.log("done encrypting");
 
