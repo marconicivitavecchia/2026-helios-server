@@ -1271,7 +1271,8 @@ def one_election_questions(request, election):
   user = get_user(request)
   admin_p = user_can_admin_election(user, election)
 
-  return render_template(request, 'election_questions', {'election': election, 'questions_json' : questions_json, 'admin_p': admin_p})
+  return render_template(request, 'election_questions', {'election': election, 'questions_json' : questions_json, 'admin_p': admin_p,
+    'max_answers': list_preferences.MAX_ANSWERS})
 
 def _check_eligibility(election, user):
   # prevent password-users from signing up willy-nilly for other elections, doesn't make sense

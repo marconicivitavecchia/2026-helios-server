@@ -18,6 +18,7 @@
   </div>
   
   <div class="question-meta">
+    <span class="question-type-badge">{#if $T.question.list_preferences}Liste e preferenze{#else}Risposte{#/if}</span>
     <span class="meta-item">
       <span class="meta-label">Scelte:</span> da {$T.question.min} a {#if $T.question.max != null}{$T.question.max}{#else}nessun limite{#/if}
     </span>
@@ -124,63 +125,6 @@
 </div>
 {#/for}
 
-{#if $T.admin_p}
-<div class="add-question-section">
-  <h4 class="section-header">Aggiungi una nuova domanda</h4>
-  <form id="question_form" class="question-form" onsubmit="question_add(this); return false;" action="#">
-    <input type="hidden" name="choice_type" value="approval" />
-    
-    <div class="form-group">
-      <label class="form-label">Testo della domanda</label>
-      <input type="text" name="question" class="form-control question-input" placeholder="Scrivi qui la domanda" required />
-    </div>
-    
-    <div class="form-row-compact">
-      <span class="form-label-inline">Scegli tra</span>
-      <select name="min" class="form-control-inline">
-        <option selected>0</option>
-        {#for option_index = 1 to 20}
-        <option>{$T.option_index}</option>
-        {#/for}
-      </select>
-      <span class="form-label-inline">e</span>
-      <select name="max" class="form-control-inline">
-        <option>0</option>
-        <option selected>1</option>
-        {#for option_index = 2 to 50}
-        <option>{$T.option_index}</option>
-        {#/for}
-        <option value="">∞</option>
-      </select>
-      <span class="form-label-inline">risposte.</span>
-      <span class="form-label-inline" style="margin-left: 15px;">Tipo di risultato:</span>
-      <select name="result_type" class="form-control-inline">
-        <option value="absolute" selected>assoluto</option>
-        <option value="relative">relativo</option>
-      </select>
-      <span class="form-label-inline" style="margin-left: 15px;">Ordine casuale:</span>
-      <select name="randomize_answer_order" class="form-control-inline">
-        <option selected value="0">No</option>
-        <option value="1">Sì</option>
-      </select>
-    </div>
-    
-    <div class="answers-section">
-      <h5 class="section-title">Opzioni di risposta</h5>
-      <div id="answer_table" class="answers-container">
-        <!-- le risposte vengono aggiunte qui dinamicamente -->
-      </div>
-      <button type="button" class="btn-secondary" onclick="add_answers($('#answer_table'), 5)">
-        + Aggiungi altre 5 risposte
-      </button>
-    </div>
-    
-    <div class="form-actions">
-      <button type="submit" class="btn-primary">Aggiungi la domanda</button>
-    </div>
-  </form>
-</div>
-{#/if}
 
 <style>
 /* Question Cards */
